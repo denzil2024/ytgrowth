@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 
 /* Each route is its own JS chunk via React.lazy. The landing page no longer
@@ -16,6 +16,7 @@ const Checkout                         = lazy(() => import('./pages/Checkout'))
 const Terms                            = lazy(() => import('./pages/Terms'))
 const Privacy                          = lazy(() => import('./pages/Privacy'))
 const Refund                           = lazy(() => import('./pages/Refund'))
+const NotFound                         = lazy(() => import('./pages/NotFound'))
 const Affiliate                        = lazy(() => import('./pages/Affiliate'))
 const Contact                          = lazy(() => import('./pages/Contact'))
 const About                            = lazy(() => import('./pages/About'))
@@ -102,7 +103,7 @@ function App() {
           <Route path="/youtube-stats/:slug"                       element={<YoutubeStatsCategory />} />
           <Route path="/blog"                                      element={<Blog />} />
           <Route path="/blog/:slug"                                element={<BlogPost />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

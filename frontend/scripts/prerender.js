@@ -27,7 +27,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname  = dirname(__filename)
 const DIST       = resolve(__dirname, '..', 'dist')
 const POSTS_SRC  = resolve(__dirname, '..', 'src', 'blog', 'posts.jsx')
-const PORT       = 4173
+const PORT       = Number(process.env.PRERENDER_PORT) || 4173  // override if 4173 is taken: another server there gets snapshotted instead
 const SITE_ORIGIN = 'https://ytgrowth.io'
 
 /* Where to fetch the live channel cache from at build time so we can bake

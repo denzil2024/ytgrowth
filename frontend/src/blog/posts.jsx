@@ -1262,7 +1262,7 @@ export const posts = [
 
         <ul>
           <li><strong>Information density.</strong> A travel video has to establish a place, a journey, and a payoff before it means anything, while a music upload's job is finished when the track ends. The runtime follows what the content genuinely needs.</li>
-          <li><strong>Monetization structure.</strong> Longer videos carry more ad slots, and niches with higher <a href="/youtube-earnings">RPM</a> have more reason to reach for that threshold when the material supports it. Finance sitting at 14.6 minutes fits this cleanly.</li>
+          <li><strong>Monetization structure.</strong> Longer videos carry more ad slots, and niches with higher <a href="/tools/youtube-money-calculator">RPM</a> have more reason to reach for that threshold when the material supports it. Finance sitting at 14.6 minutes fits this cleanly.</li>
         </ul>
 
         <p><strong>Neither force argues that longer is better</strong> inside a given niche. They set where the ceiling and the audience's patience sit for that category, which is a different question from whether your next video should be longer than your last.</p>
