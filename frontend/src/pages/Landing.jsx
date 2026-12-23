@@ -1089,7 +1089,7 @@ export default function Landing() {
               the avatars and this line read as one trust block instead of
               three stacked rows each competing with the CTA above them. */}
           <p style={{ fontFamily: ED_SANS, fontSize: 13, fontWeight: 500, color: ED_MUTED, letterSpacing: '0.02em', marginTop: 16 }}>
-$5 to start &nbsp;·&nbsp; 5 analyses, credits never expire &nbsp;·&nbsp; No subscription
+$5 to start &nbsp;·&nbsp; Credits never expire &nbsp;·&nbsp; Monthly and yearly plans too
           </p>
         </div>
 
@@ -1395,7 +1395,7 @@ $5 to start &nbsp;·&nbsp; 5 analyses, credits never expire &nbsp;·&nbsp; No su
               <span aria-hidden="true" style={{ width: 26, height: 1, background: ED_ACCENT }} />
             </div>
             <h2 style={{ fontFamily: ED_DISPLAY, fontWeight: 700, fontSize: 'clamp(34px, 4.4vw, 54px)', letterSpacing: '-0.025em', color: ED_INK, lineHeight: 1.06, marginBottom: 16, textWrap: 'balance' }}>One good video idea <em style={{ fontStyle: 'normal', color: ED_ACCENT }}>pays for itself.</em></h2>
-            <p style={{ fontFamily: ED_SANS, fontSize: 17, color: ED_SOFT, lineHeight: 1.72, maxWidth: 640, margin: '0 auto' }}>The best YouTube tools for creators in one suite. AI-powered analysis across 5 tools that finds what's working in your niche, then tells you how to do more of it.</p>
+            <p style={{ fontFamily: ED_SANS, fontSize: 17, color: ED_SOFT, lineHeight: 1.72, maxWidth: 640, margin: '0 auto' }}>The best YouTube tools for creators in one suite. AI-powered analysis across 5 tools that finds what's working in your niche, then tells you how to do more of it. Pay as you go from $5, or subscribe monthly or yearly.</p>
           </div>
 
           {/* Tab switcher */}
@@ -1632,6 +1632,7 @@ $5 to start &nbsp;·&nbsp; 5 analyses, credits never expire &nbsp;·&nbsp; No su
           <div style={{ borderTop: '1px solid ' + ED_LINE }}>
             {[
               { q: `Is ${isChannelBrain() ? 'ChannelBrain' : 'YTGrowth'} worth it when my channel is under 1,000 subscribers?`, a: "Especially then. The smaller your channel, the higher the leverage of a single good decision. Right title, right topic, right timing. You can't afford to guess when you're getting 200 views a video." },
+              { q: 'How does pricing work?', a: "Two ways to pay. Analysis packs are one-time and never expire: $5 for 5 analyses, $15 for 20, $42 for 60, or $99 for 150. Or pick a plan with a monthly allowance: Solo $19/month, Growth $49/month, Agency $149/month, with 2 months free when you pay yearly. Pack analyses stack on top of any plan." },
               { q: 'What happens when I run out of AI analyses before my month resets?', a: "Your features pause until your monthly analyses refill on the 1st, or until you grab a top-up pack. You'll see a warning banner at 80% so you're never surprised mid-sprint." },
               { q: `How is ${isChannelBrain() ? 'ChannelBrain' : 'YTGrowth'} different from TubeBuddy or VidIQ, exactly?`, a: "TubeBuddy and VidIQ show you dashboards and data. We run the actual AI analysis. Competitor gaps, keyword intent, title variants. And hand you the conclusion, not the raw numbers." },
               { q: 'Can I cancel or change my subscription at any time?', a: "Yes. Monthly is month-to-month. Cancel whenever. Annual gives you the rest of your year. No cancellation fees, no guilt-trip retention email. Just done." },

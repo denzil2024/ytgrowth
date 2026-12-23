@@ -83,9 +83,12 @@ interpretation step that most creators outsource.
 
 ## Pricing
 
-Free tier:
-- 1 channel · free trial, first audit free · limited Thumbnail IQ ·
-  view-only Keyword Explorer · no Competitor Analysis.
+Pay as you go from $5 with credits that never expire, or subscribe
+monthly or yearly. There is no free tier; the free tools below need no
+account.
+
+Analysis packs (one-time, never expire, work across every tool):
+- $5 for 5 analyses · $15 for 20 · $42 for 60 · $99 for 150 · 1 channel.
 
 Solo, $19/month or $190/year (~$15.83/month equivalent):
 - 3 channels · 20 AI analyses/month · full SEO Studio · full Keyword
@@ -102,9 +105,8 @@ Agency, $149/month or $1,490/year:
   plus priority support · Competitor Analysis (10 rivals) · maximum
   Thumbnail IQ credits.
 
-Lifetime variants of each tier are available as one-time purchases
-(Solo $149, Growth $169, Agency $949). Top-up packs (20 / 60 / 150
-analyses) sit on top of any plan and never expire.
+Yearly billing gives 2 months free. Pack analyses stack on top of any
+plan's monthly allowance and never expire.
 
 ## Affiliate program
 
