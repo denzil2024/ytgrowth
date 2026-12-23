@@ -1,10 +1,16 @@
-import { useEffect, useState, useRef } from 'react'
+import { createElement, useEffect, useState, useRef } from 'react'
+import {
+  CalendarDays, TrendingUp, Users, Heart, Zap, Tags, Search, ListChecks, Gauge,
+  Eye, Lock, BookOpen, Telescope, Wrench, Map as MapIcon, ScanSearch, ArrowRight,
+  Check, Clock, ExternalLink, Lightbulb, Copy, Target, Trophy, Smartphone, ArrowUpRight,
+} from 'lucide-react'
 import LandingFooter from '../../components/LandingFooter'
 import { NewsletterCaptureTimed } from '../../components/NewsletterCapture'
 import SiteHeader from '../../components/SiteHeader'
 import FaqSchema from '../../components/FaqSchema'
 import EstimateTag from '../../components/EstimateTag'
 import DataFromYouTube from '../../components/DataFromYouTube'
+import { CHANNEL_AUDIT_CSS } from './channelAuditStyles'
 
 /* ─── Free SEO tool: YouTube Channel Audit ────────────────────────────────
    /tools/youtube-channel-audit. Free, no login, NO AI: the backend
@@ -14,91 +20,47 @@ import DataFromYouTube from '../../components/DataFromYouTube'
    raw data cached 24h, so re-scoring by niche and share links are free.
 
    Share links are ?c=@handle: the server marks them noindex, the canonical
-   stays on the bare URL. Same editorial skin as the stats checker. */
+   stays on the bare URL.
 
-const DISPLAY = "'Plus Jakarta Sans', system-ui, sans-serif"
-const SANS  = "'Plus Jakarta Sans', system-ui, sans-serif"
+   Design: the Vendli seller dashboard's markup and CSS (Overview + Mission),
+   ported class for class into channelAuditStyles.js, with every Vendli
+   colour swapped for a ytgrowth home page colour. */
+
+const SANS = "'Plus Jakarta Sans', system-ui, sans-serif"
 const PAGE_URL = 'https://ytgrowth.io/tools/youtube-channel-audit'
 
-function useBreakpoint() {
-  const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1280)
-  useEffect(() => {
-    const handler = () => setWidth(window.innerWidth)
-    window.addEventListener('resize', handler)
-    return () => window.removeEventListener('resize', handler)
-  }, [])
-  return { isMobile: width <= 768, isTablet: width <= 1024 }
-}
+/* Home page tokens (Landing.jsx ED_*). */
+const INK = '#14130f'
+const SOFT = '#5c574e'
+const MUT = '#8a8378'
+const CREAM = '#f6f4ef'
+const PAPER = '#faf9f6'
+const ACCENT = '#e5302a'
+const ACCENT_TEXT = '#c22b25'
+const GOLD = '#e6b35c'
+const GOOD = '#16a34a'
+const GOOD_TEXT = GOOD
+const WARN = GOLD
+const WARN_TEXT = INK
+const T_RED = 'rgba(229,48,42,0.07)'
+const T_GOOD = 'rgba(22,163,74,0.12)'
+const T_WARN = 'rgba(230,179,92,0.2)'
+const T_INK = '#efece4'
+const D_HI = '#4ade80'
+const D_MID = GOLD
+const D_LO = ACCENT
 
 function useGlobalStyles() {
   useEffect(() => {
-    if (document.getElementById('ytg-cau-styles')) return
+    if (document.getElementById('ytg-ov-styles')) return
     const style = document.createElement('style')
-    style.id = 'ytg-cau-styles'
+    style.id = 'ytg-ov-styles'
     style.textContent = `
-      :root {
-        --yte-bg: #f6f4ef; --yte-bg-2: #efece4; --yte-surface: #ffffff;
-        --yte-ink: #14130f; --yte-soft: #5c574e; --yte-muted: #8a8378;
-        --yte-line: rgba(20,19,15,0.12); --yte-line-2: rgba(20,19,15,0.22);
-        --yte-accent: #e5302a; --yte-accent-soft: rgba(229,48,42,0.07); --yte-dark: #0d0d12;
-        --yte-good: #0f7a43; --yte-warn: #a86200;
-      }
+      :root { --yte-bg: ${PAPER}; --yte-surface: #ffffff; --yte-ink: ${INK}; --yte-soft: ${SOFT}; --yte-muted: ${MUT}; --yte-accent: ${ACCENT}; }
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-      body { background: var(--yte-bg); color: var(--yte-ink); font-family: ${SANS}; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-      @keyframes cauFadeUp { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }
-      @keyframes cauSpin { to { transform: rotate(360deg) } }
-
-      .cau-wrap { max-width: 1040px; margin: 0 auto; }
-      .cau-eyebrow { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-      .cau-eyebrow-rule { width: 26px; height: 1px; background: var(--yte-accent); }
-      .cau-eyebrow-text { font-family: ${SANS}; font-size: 11px; font-weight: 600; color: var(--yte-accent); text-transform: uppercase; letter-spacing: 0.18em; }
-      .cau-h1 { font-family: ${DISPLAY}; font-weight: 600; letter-spacing: -0.025em; color: var(--yte-ink); line-height: 1.04; }
-      .cau-h2 { font-family: ${DISPLAY}; font-weight: 600; letter-spacing: -0.025em; color: var(--yte-ink); line-height: 1.08; }
-      .cau-h2 em { font-style: normal; font-weight: 800; color: var(--yte-accent); }
-      .cau-lead { font-family: ${SANS}; color: var(--yte-soft); line-height: 1.75; }
-      .cau-body p { font-family: ${SANS}; color: var(--yte-soft); line-height: 1.75; margin-bottom: 16px; }
-      .cau-body a, .cau-link { color: var(--yte-accent); font-weight: 600; text-decoration: none; }
-      .cau-body a:hover, .cau-link:hover { text-decoration: underline; }
-
-      .cau-input, .cau-select { width: 100%; padding: 14px 16px; font-size: 15px; font-weight: 500; font-family: ${SANS}; color: var(--yte-ink); background: var(--yte-surface); border: 1px solid var(--yte-line); border-radius: 0; outline: none; transition: border-color 0.15s; -webkit-appearance: none; }
-      .cau-input:focus, .cau-select:focus { border-color: var(--yte-accent); }
-      .cau-input::placeholder { color: var(--yte-muted); }
-      .cau-select { width: auto; padding: 10px 36px 10px 12px; font-size: 14px; background-image: linear-gradient(45deg, transparent 50%, var(--yte-soft) 50%), linear-gradient(135deg, var(--yte-soft) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
-
-      .cau-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--yte-accent); color: #fff; font-family: ${SANS}; font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 28px; border: none; border-radius: 0; cursor: pointer; text-decoration: none; transition: filter 0.18s, transform 0.18s; white-space: nowrap; }
-      .cau-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
-      .cau-btn:disabled { background: rgba(20,19,15,0.10); color: var(--yte-muted); cursor: not-allowed; transform: none; filter: none; }
-      .cau-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-family: ${SANS}; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yte-soft); text-decoration: none; background: var(--yte-bg); border: 1px solid var(--yte-line); white-space: nowrap; cursor: pointer; }
-      .cau-ghost:hover { border-color: var(--yte-line-2); color: var(--yte-ink); }
-
-      .cau-card { background: var(--yte-surface); border: 1px solid var(--yte-line); }
-      .cau-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--yte-line); border: 1px solid var(--yte-line); }
-      @media (max-width: 1024px) { .cau-stat-grid { grid-template-columns: repeat(2, 1fr); } }
-      .cau-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      @media (max-width: 760px) { .cau-check-grid { grid-template-columns: 1fr; } }
-      .cau-bar { height: 6px; background: var(--yte-bg-2); position: relative; overflow: hidden; }
-      .cau-bar > span { position: absolute; left: 0; top: 0; bottom: 0; }
-
-      .cau-table { width: 100%; border-collapse: collapse; font-family: ${SANS}; font-size: 14.5px; background: var(--yte-surface); border: 1px solid var(--yte-line); }
-      .cau-table th, .cau-table td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--yte-line); vertical-align: top; color: var(--yte-soft); line-height: 1.55; }
-      .cau-table th { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yte-muted); background: var(--yte-bg); }
-      .cau-table td:first-child { color: var(--yte-ink); font-weight: 600; }
-
-      .cau-faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease; }
-      .cau-faq-answer.open { grid-template-rows: 1fr; opacity: 1; }
-      .cau-faq-answer-inner { overflow: hidden; }
-
-      .cau-grow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--yte-line); border: 1px solid var(--yte-line); }
-      @media (max-width: 1024px) { .cau-grow-grid { grid-template-columns: repeat(2, 1fr); } }
-      @media (max-width: 560px) { .cau-grow-grid { grid-template-columns: 1fr; } }
-      .cau-grow-card { display: block; text-decoration: none; background: var(--yte-surface); padding: 24px; transition: background 0.15s; }
-      .cau-grow-card:hover { background: var(--yte-bg-2); }
-
-      @media (max-width: 768px) {
-        .cau-section-pad { padding-left: 22px !important; padding-right: 22px !important; }
-        .cau-table th, .cau-table td { padding: 10px 12px; font-size: 13.5px; }
-      }
+      body { background: ${PAPER}; color: ${INK}; font-family: ${SANS}; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+      ${CHANNEL_AUDIT_CSS}
     `
     document.head.appendChild(style)
   }, [])
@@ -122,18 +84,18 @@ function fmtDataDate(epochSeconds) {
   return `Public data as of ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${hh}:${mm} UTC`
 }
 
-function bandColor(band) {
-  if (band === 'Strong') return 'var(--yte-good)'
-  if (band === 'Solid') return 'var(--yte-ink)'
-  if (band === 'Needs work') return 'var(--yte-warn)'
-  return 'var(--yte-accent)'
+/* A 0-100 value as a colour, light pages and the dark score card. */
+function tone(points) {
+  if (points == null) return { c: MUT, text: MUT, tint: T_INK, dark: 'rgba(255,255,255,0.4)' }
+  if (points >= 75) return { c: GOOD, text: GOOD_TEXT, tint: T_GOOD, dark: D_HI }
+  if (points >= 45) return { c: WARN, text: WARN_TEXT, tint: T_WARN, dark: D_MID }
+  return { c: ACCENT, text: ACCENT_TEXT, tint: T_RED, dark: D_LO }
 }
-
-function pointsColor(points) {
-  if (points == null) return 'var(--yte-muted)'
-  if (points >= 75) return 'var(--yte-good)'
-  if (points >= 45) return 'var(--yte-warn)'
-  return 'var(--yte-accent)'
+const BAND_TONE = {
+  'Strong': { c: GOOD, text: GOOD_TEXT, tint: T_GOOD, dark: D_HI },
+  'Solid': { c: 'rgba(22,163,74,0.45)', text: INK, tint: T_GOOD, dark: '#ffffff' },
+  'Needs work': { c: WARN, text: WARN_TEXT, tint: T_WARN, dark: D_MID },
+  'At risk': { c: ACCENT, text: ACCENT_TEXT, tint: T_RED, dark: D_LO },
 }
 
 function shareParam(ch) {
@@ -143,29 +105,51 @@ function shareParam(ch) {
 }
 
 /* ── Static content ─────────────────────────────────────────────────────── */
+const CHECK_ORDER = ['consistency', 'momentum', 'reach', 'engagement', 'breakouts', 'metadata']
+const CHECK_NAMES = {
+  consistency: 'Consistency', momentum: 'Momentum', reach: 'Reach per sub',
+  engagement: 'Engagement', breakouts: 'Breakouts', metadata: 'Metadata',
+}
+const CHECK_WEIGHTS = { consistency: 20, momentum: 20, reach: 20, engagement: 15, breakouts: 10, metadata: 15 }
+const CHECK_ICONS = { consistency: CalendarDays, momentum: TrendingUp, reach: Users, engagement: Heart, breakouts: Zap, metadata: Tags }
+/* One hue per check, for the weight bar. Home page tokens only. */
+/* Neutral data (weights, sizes, shares) is drawn in ink tints. Colour is
+   kept for meaning: green good, gold fair, red weak, red buttons for actions. */
+const inkA = a => `rgba(20,19,15,${a})`
+const CHECK_HUES = { consistency: inkA(1), momentum: inkA(0.78), reach: inkA(0.6), engagement: inkA(0.44), breakouts: inkA(0.3), metadata: inkA(0.18) }
+
 const WEIGHTS = [
-  { check: 'Upload consistency', weight: 20, measures: 'Public uploads in the last 90 days, capped at 40 points if the last upload is over 30 days old.' },
-  { check: 'Recent momentum', weight: 20, measures: 'Median views of your last 10 long-form videos against long-form uploads 11 to 50.' },
-  { check: 'Reach per subscriber', weight: 20, measures: 'Median long-form views as a share of subscribers, against the benchmark for your channel size.' },
-  { check: 'Engagement', weight: 15, measures: 'Median (likes + comments) / views on long-form videos, against your niche.' },
-  { check: 'Breakouts', weight: 10, measures: 'Videos reaching 2x and 5x your own median views.' },
-  { check: 'Titles, descriptions and tags', weight: 15, measures: 'Descriptions of 200+ characters, tags, chapters on videos over 8 minutes, and titles of 70 characters or less (half weight).' },
+  { key: 'consistency', short: 'Uploads in the last 90 days', check: 'Upload consistency', measures: 'Public uploads in the last 90 days, capped at 40 points if the last upload is over 30 days old.' },
+  { key: 'momentum', short: 'Last 10 videos vs the 40 before', check: 'Recent momentum', measures: 'Median views of your last 10 long-form videos against long-form uploads 11 to 50.' },
+  { key: 'reach', short: 'Views as a share of subscribers', check: 'Reach per subscriber', measures: 'Median long-form views as a share of subscribers, against the benchmark for your channel size.' },
+  { key: 'engagement', short: '(Likes + comments) / views', check: 'Engagement', measures: 'Median (likes + comments) / views on long-form videos, against your niche.' },
+  { key: 'breakouts', short: 'Videos at 2x and 5x your median', check: 'Breakouts', measures: 'Videos reaching 2x and 5x your own median views.' },
+  { key: 'metadata', short: 'Descriptions, tags, chapters, titles', check: 'Titles, descriptions and tags', measures: 'Descriptions of 200+ characters, tags, chapters on videos over 8 minutes, and titles of 70 characters or less (half weight).' },
+]
+
+const RULES = [
+  { t: 'New videos wait a week', s: 'Under 7 days old is left out', d: 'Videos under 7 days old are left out of every views figure, because their views are still climbing.' },
+  { t: 'Medians, never averages', s: 'One viral hit can\u2019t skew it', d: 'One viral video can\u2019t hide a slump, and one flop can\u2019t sink a good run.' },
+  { t: 'Shorts judged apart', s: '3 minutes or less, scored separately', d: 'Shorts and long-form are scored separately. A Short here means 3 minutes or less, an approximation, because YouTube\u2019s API doesn\u2019t say which videos are Shorts.' },
+  { t: 'Hidden likes dropped', s: 'Left out of engagement', d: 'If a channel hides likes on a video, that video is left out of the engagement check.' },
+  { t: 'No guessing on thin data', s: 'Under 5 videos: no score', d: 'A check with fewer than 5 usable videos says "Not enough data" and leaves the score. Channels with fewer than 5 public uploads get stats and no score.' },
+  { t: 'Same input, same score', s: 'Fixed rules, no AI', d: 'Every fix is written in advance, one per band of each check. Nothing here is generated by AI.' },
 ]
 
 const BANDS = [
-  { band: 'Strong', range: '80 to 100', what: 'The basics are working. Use the top fix to keep growing, and look at your breakouts for what to make more of.' },
-  { band: 'Solid', range: '60 to 79', what: 'A healthy channel with one or two weak spots. Start with the first fix in the list: it is the one worth the most points.' },
-  { band: 'Needs work', range: '40 to 59', what: 'Several checks are below benchmark. Fix upload consistency first if it is low, because the other checks need regular uploads to improve.' },
-  { band: 'At risk', range: 'Under 40', what: 'Views or uploads have dropped a long way. Post again on a fixed schedule, then compare your newest videos with the ones that used to work.' },
+  { band: 'At risk', s: 'Post again on a fixed schedule', range: 'Under 40', from: 0, to: 40, what: 'Views or uploads have dropped a long way. Post again on a fixed schedule, then compare your newest videos with the ones that used to work.' },
+  { band: 'Needs work', s: 'Fix upload consistency first', range: '40 to 59', from: 40, to: 60, what: 'Several checks are below benchmark. Fix upload consistency first if it is low, because the other checks need regular uploads to improve.' },
+  { band: 'Solid', s: 'One or two weak spots', range: '60 to 79', from: 60, to: 80, what: 'A healthy channel with one or two weak spots. Start with the first fix in the list: it is the one worth the most points.' },
+  { band: 'Strong', s: 'Study your breakouts', range: '80 to 100', from: 80, to: 100, what: 'The basics are working. Use the top fix to keep growing, and look at your breakouts for what to make more of.' },
 ]
 
 const HAND_STEPS = [
-  'In YouTube Studio, open Analytics and set the range to the last 90 days. Note views, watch time and subscribers gained against the 90 days before.',
-  'Open the Content tab and sort by date. Count your uploads in the last 90 days and the gaps between them.',
-  'Under Reach, check impressions click-through rate for your last 10 videos. Low CTR usually means the title or thumbnail is the problem.',
-  'Under Engagement, check average view duration and the retention graph of your last 10 videos. Look for the point where most viewers leave.',
-  'Check traffic sources: browse, suggested and search. A source that dropped tells you where the views went.',
-  'Open your three best videos of all time and list what they share: topic, title shape, thumbnail style, length. That is your next video brief.',
+  { t: 'Compare 90 days', where: 'Overview', s: 'Last 90 days against the 90 before', d: 'In YouTube Studio, open Analytics and set the range to the last 90 days. Note views, watch time and subscribers gained against the 90 days before.' },
+  { t: 'Count your uploads', where: 'Content page', s: 'Sort by date, count the gaps', d: 'Open the Content tab and sort by date. Count your uploads in the last 90 days and the gaps between them.' },
+  { t: 'Check click-through', where: 'Video › Reach', s: 'Open each of your last 10 videos', d: 'Under Reach, check impressions click-through rate for your last 10 videos. Low CTR usually means the title or thumbnail is the problem.' },
+  { t: 'Read the retention graph', where: 'Video › Engagement', s: 'Per video, find where viewers leave', d: 'Under Engagement, check average view duration and the retention graph of your last 10 videos. Look for the point where most viewers leave.' },
+  { t: 'Follow the traffic', where: 'Content', s: 'Browse, suggested and search', d: 'Check traffic sources: browse, suggested and search. A source that dropped tells you where the views went.' },
+  { t: 'Study your best three', where: 'Content page', s: 'Sort by views: topic, title, thumbnail', d: 'Open your three best videos of all time and list what they share: topic, title shape, thumbnail style, length. That is your next video brief.' },
 ]
 
 const FAQS = [
@@ -187,6 +171,7 @@ const FAQS = [
     a: 'The full Channel Audit connects to your channel with your permission, so it can read the private numbers this page cannot: click-through rate, retention, traffic sources and audience. It covers 10 areas and gives a ranked action plan. Pay as you go from $5 with credits that never expire, or subscribe monthly or yearly.' },
 ]
 
+const RELATED_ICONS = { 'Study': BookOpen, 'Feature': Telescope, 'Free tool': Wrench, 'Full audit': ScanSearch, 'Guide': MapIcon }
 const RELATED = [
   { label: 'Study', title: 'Views per subscriber', body: '1,152 channels, 55,964 videos: the reach benchmark this audit uses.', href: '/blog/youtube-views-per-sub-tier' },
   { label: 'Study', title: 'Engagement rate', body: '49,802 videos: the niche engagement medians behind check four.', href: '/blog/youtube-engagement-rate' },
@@ -221,64 +206,273 @@ const SCHEMA = [
   },
 ]
 
+const DEFAULT_NICHES = [
+  ['all', 'All niches'], ['beauty', 'Beauty'], ['comedy', 'Comedy'], ['cooking', 'Cooking'],
+  ['education', 'Education'], ['entertainment', 'Entertainment'], ['finance', 'Finance'],
+  ['fitness', 'Fitness'], ['gaming', 'Gaming'], ['music', 'Music'], ['news', 'News'],
+  ['sports', 'Sports'], ['tech', 'Tech'], ['travel', 'Travel'], ['vlogs', 'Vlogs'],
+].map(([key, label]) => ({ key, label }))
+
+const EXAMPLE = [
+  { key: 'consistency', points: 100 }, { key: 'momentum', points: 70 }, { key: 'reach', points: 45 },
+  { key: 'engagement', points: 75 }, { key: 'breakouts', points: 50 }, { key: 'metadata', points: 80 },
+]
+const TRY = ['@mkbhd', '@veritasium', '@aliabdaal']
+const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 /* ── Small components ───────────────────────────────────────────────────── */
-function Eyebrow({ children }) {
+function Ic(p) {
+  return createElement(p.i, { size: p.size || 16, strokeWidth: p.stroke || 2.2, 'aria-hidden': 'true', color: p.color })
+}
+
+function SecHead({ n, kicker, title, lede }) {
   return (
-    <div className="cau-eyebrow">
-      <span aria-hidden="true" className="cau-eyebrow-rule" />
-      <span className="cau-eyebrow-text">{children}</span>
+    <div className="ov-sec-head">
+      <span className="ov-eyebrow">{n} · {kicker}</span>
+      <h2 className="ov-title">{title}</h2>
+      {lede && <p className="ov-lede">{lede}</p>}
     </div>
   )
 }
 
-function StatTile({ label, value, sub }) {
+/* The score: a ring cut into six segments, one per check. A segment's length
+   is the check's weight (they add up to 100), and how much of it is lit is
+   the points that check earned. So the lit share of the ring is the score. */
+function SegRing({ checks, size = 112 }) {
+  const r = 84, C = 2 * Math.PI * r, gap = 5
+  const segs = CHECK_ORDER.map((key, i) => {
+    const c = checks.find(x => x.key === key) || { key, points: null }
+    const before = CHECK_ORDER.slice(0, i).reduce((n, k) => n + CHECK_WEIGHTS[k], 0)
+    return { key, len: (CHECK_WEIGHTS[key] / 100) * C - gap, start: (before / 100) * C, points: c.scored === false ? null : c.points }
+  })
   return (
-    <div style={{ background: 'var(--yte-surface)', padding: '20px 22px' }}>
-      <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--yte-muted)', marginBottom: 12 }}>{label}</p>
-      <p style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 700, letterSpacing: '-0.5px', color: 'var(--yte-ink)', lineHeight: 1 }}>{value}</p>
-      {sub && <p style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-soft)', marginTop: 8, lineHeight: 1.5 }}>{sub}</p>}
+    <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden="true" style={{ transform: 'rotate(-90deg)', flex: 'none' }}>
+      {segs.map(s => (
+        <g key={s.key}>
+          <circle cx="100" cy="100" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="22" strokeDasharray={`${s.len} ${C}`} strokeDashoffset={-s.start} />
+          {s.points != null && (
+            <circle key={s.points} cx="100" cy="100" r={r} fill="none" stroke={tone(s.points).dark} strokeWidth="22"
+              strokeDasharray={`${(s.len * s.points) / 100} ${C}`} strokeDashoffset={-s.start}
+              style={{ animation: 'ovDraw 1.1s cubic-bezier(.2,.7,.2,1) both' }} />
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/* Your number against the benchmark. */
+function meterFor(c) {
+  if (!c.scored) return null
+  // The epsilon makes 1.275 read 1.28, matching the server's headline.
+  const pct2 = x => `${(x + 1e-9).toFixed(2)}%`
+  switch (c.key) {
+    case 'consistency': return { v: c.uploads_90d, b: 12, max: Math.max(24, c.uploads_90d), fmt: x => `${x}`, you: 'uploads in 90 days', bench: '12' }
+    case 'momentum': return { v: c.ratio, b: 1, max: 2, fmt: x => `${x.toFixed(2)}x`, you: 'vs your earlier videos', bench: '1.00x' }
+    case 'reach': return { v: c.share_pct, b: c.benchmark_pct, max: c.benchmark_pct * 2, fmt: pct2, you: 'of subscribers', bench: pct2(c.benchmark_pct) }
+    case 'engagement': return { v: c.rate_pct, b: c.benchmark_pct, max: c.benchmark_pct * 2, fmt: pct2, you: 'per view', bench: pct2(c.benchmark_pct) }
+    case 'breakouts': return c.top ? { v: c.top.multiple, b: 5, max: 10, fmt: x => `${x.toFixed(1)}x`, you: 'best video vs median', bench: '5.0x' } : null
+    case 'metadata': return { v: c.points, b: 100, max: 100, fmt: x => `${x}%`, you: 'of the basics', bench: '100%' }
+    default: return null
+  }
+}
+
+function Meter({ m, color }) {
+  const pos = x => `${Math.max(0, Math.min(1, x / m.max)) * 100}%`
+  return (
+    <div className="tp-meter" title="Your value, and the benchmark tick">
+      <span style={{ width: pos(m.v), background: color, transition: 'width .9s cubic-bezier(.2,.7,.2,1)' }} />
+      <i style={{ left: pos(m.b) }} />
     </div>
   )
 }
 
-function SectionTitle({ eyebrow, children, size }) {
+/* One check, as a Vendli "Today's products" item: a figure where the
+   product photo goes, then name, a money-style dl and a full-width button. */
+function CheckItem({ c }) {
+  const p = c.scored ? c.points : null
+  const t = tone(p)
+  const m = meterFor(c)
   return (
-    <div style={{ marginBottom: 24, maxWidth: 760 }}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="cau-h2" style={{ fontSize: size, textWrap: 'balance' }}>{children}</h2>
-    </div>
-  )
-}
-
-function CheckCard({ c }) {
-  const color = pointsColor(c.points)
-  return (
-    <div className="cau-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <h3 style={{ fontFamily: DISPLAY, fontSize: 19, fontWeight: 600, color: 'var(--yte-ink)', letterSpacing: '-0.2px' }}>{c.title}</h3>
-        <span style={{ fontFamily: SANS, fontSize: 12, fontWeight: 600, color: 'var(--yte-muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-          {c.scored ? `${c.points}/100` : 'Not scored'} · weight {c.weight}
-        </span>
+    <li id={`check-${c.key}`} className="tp-item">
+      <div className="tp-img tp-fig">
+        <div className="tp-fig-top">
+          <span className="tp-fig-ico"><Ic i={CHECK_ICONS[c.key] || Gauge} /></span>
+          <span className={`ov-pill ${p == null ? '' : p >= 75 ? 'is-money' : p >= 45 ? 'is-fair' : 'is-stop'}`}>{p == null ? 'No data' : p >= 75 ? 'Strong' : p >= 45 ? 'Fair' : 'Weak'}</span>
+        </div>
+        <p className="tp-fig-v" style={{ color: p == null ? MUT : INK }}>{p ?? '–'}<small>{p == null ? 'not scored' : '/100'}</small></p>
+        {m ? <Meter m={m} color={t.c} /> : <div className="tp-meter" />}
       </div>
-      <div className="cau-bar"><span style={{ width: `${c.points || 0}%`, background: color }} /></div>
-      <p style={{ fontFamily: DISPLAY, fontSize: 17, fontWeight: 700, color: c.scored ? color : 'var(--yte-muted)', letterSpacing: '-0.2px' }}>{c.headline}</p>
-      <p style={{ fontFamily: SANS, fontSize: 13.5, color: 'var(--yte-soft)', lineHeight: 1.6 }}>{c.detail}</p>
-      {c.fix && (
-        <p style={{ fontFamily: SANS, fontSize: 14, color: 'var(--yte-ink)', lineHeight: 1.6, borderLeft: '2px solid var(--yte-line-2)', paddingLeft: 12 }}>{c.fix}</p>
-      )}
-      {c.links?.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginTop: 'auto' }}>
-          {c.links.map(l => <a key={l.href} href={l.href} className="cau-link" style={{ fontFamily: SANS, fontSize: 13 }}>{l.label} →</a>)}
+      <div className="tp-main">
+        <h3 className="tp-name">{c.title}</h3>
+        <p className="tp-fix">{c.headline}</p>
+        {m && (
+          <dl className="tp-money">
+            <div><dt>You</dt><dd className={p != null && p < 45 ? 'is-low' : p != null && p >= 75 ? 'is-keep' : ''}>{m.fmt(m.v)}</dd></div>
+            <div><dt>Benchmark</dt><dd>{m.bench}</dd></div>
+            <div><dt>Weight</dt><dd>{c.weight} pts</dd></div>
+          </dl>
+        )}
+        {!m && <dl className="tp-money"><div><dt>Weight</dt><dd>{c.weight} pts</dd></div><div><dt>Points</dt><dd>Not scored</dd></div></dl>}
+        {!c.scored && c.detail && <p className="tp-tip"><Clock aria-hidden="true" />{c.detail}</p>}
+        {c.fix && <p className="tp-tip"><Lightbulb aria-hidden="true" />{c.fix}</p>}
+        {c.links?.length > 0 && (
+          <div style={{ display: 'grid', gap: '0.5rem', marginTop: 'auto' }}>
+            {c.links.map(l => <a key={l.href} href={l.href} className="ov-btn is-ghost tp-btn">{l.label} <ArrowRight /></a>)}
+          </div>
+        )}
+      </div>
+    </li>
+  )
+}
+
+/* Vendli's FirstSaleMission: a count, a bar, ticked steps, a next step. */
+function Mission({ title, lede, steps, done, next, plain }) {
+  return (
+    <section className="ov-card ov-card-pad">
+      <div className="ms-head">
+        <div>
+          <h2>{title}</h2>
+          {lede && <p>{lede}</p>}
+        </div>
+        {!plain && <p className="ms-count"><strong>{done}</strong>/{steps.length}</p>}
+      </div>
+      {!plain && <div className="ms-bar"><span style={{ width: `${(done / steps.length) * 100}%` }} /></div>}
+      <ol className="ms-steps">
+        {steps.map(s => (
+          <li key={s.key} className={`ms-step${s.state ? ' is-' + s.state : ''}`}>
+            <span className="ms-mark" aria-hidden="true">
+              {s.state === 'done' && <Check strokeWidth={3} />}
+              {s.state === 'locked' && <Lock size={13} strokeWidth={2.4} />}
+            </span>
+            <span className="ms-step-main">
+              <span className="ms-step-title">{s.title}</span>
+              {s.note && <span className="ms-step-note">{s.note}</span>}
+            </span>
+            {s.tick && (s.href
+              ? <a href={s.href} className={`ms-tick${s.tickTone ? ' is-' + s.tickTone : ''}`}>{s.tick}</a>
+              : <span className={`ms-tick${s.tickTone ? ' is-' + s.tickTone : ''}`}>{s.tick}</span>)}
+          </li>
+        ))}
+      </ol>
+      {next && (
+        <div className="ms-foot">
+          <div>
+            <span className="ms-next-k">Next step</span>
+            <p style={{ fontWeight: 700, fontSize: 'var(--ov-base)' }}>{next.label}</p>
+          </div>
+          <a href={next.href} className="ms-btn">{next.cta} <ArrowRight /></a>
         </div>
       )}
-    </div>
+    </section>
   )
 }
+
+/* Vendli's TaskList: outlined numerals, a pill, an amount and an Open button. */
+function Tasks({ title, lede, link, rows, foot }) {
+  return (
+    <section className="ov-card ov-card-pad">
+      <div className="ov-head">
+        <div>
+          <h2>{title}</h2>
+          {lede && <p>{lede}</p>}
+        </div>
+        {link}
+      </div>
+      <ol className="ov-tasks-list">
+        {rows.map((r, i) => (
+          <li key={r.key} className={`ov-task${r.amt == null && !r.where ? ' is-plain' : ''}${i === 0 && r.amt != null ? ' is-stop' : ''}`}>
+            <span className="ov-task-n" aria-hidden="true">{i + 1}</span>
+            <div className="ov-task-main">
+              <div className="ov-task-row">
+                <h3 className="ov-task-do">{r.title}</h3>
+                {r.pill && <span className={`ov-pill ${r.pillTone || ''}`}>{r.pill}</span>}
+              </div>
+              <p className="ov-task-why">{r.why}</p>
+              {r.meta && <p className="ov-task-meta">{r.meta}</p>}
+            </div>
+            {r.where && (
+              <div className="ov-task-end is-where">
+                <div className="ov-amt">
+                  <span className="ov-amt-k">Where</span>
+                  <span className="ov-amt-v" style={{ color: INK, fontSize: 'var(--ov-md)' }}>{r.where}</span>
+                </div>
+              </div>
+            )}
+            {r.amt != null && (
+              <div className="ov-task-end">
+                <div className="ov-amt">
+                  <span className="ov-amt-k">Worth</span>
+                  <span className="ov-amt-v"><small>+</small>{r.amt} {r.amt === 1 ? 'pt' : 'pts'}</span>
+                </div>
+                <a href={r.href} className="ov-go">Open <ArrowRight /></a>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      {foot && <div className="ov-tasks-foot">{foot}</div>}
+    </section>
+  )
+}
+
+/* Vendli's StageCard: a proportional bar, then the key. */
+function Stages({ title, note, segs, rows, scale, foot, fill }) {
+  return (
+    <section className={`ov-stages${fill ? ' is-fill' : ''}`}>
+      <div className="ov-head">
+        <h2>{title}</h2>
+        {note && <span className="ov-head-note">{note}</span>}
+      </div>
+      <div className="ov-bar" role="img" aria-label={title}>
+        {segs.map(s => <span key={s.key} className="ov-bar-seg" style={{ width: `${s.w}%`, background: s.c }} />)}
+      </div>
+      {scale && <div className="ov-scale">{scale.map(v => <span key={v}>{v}</span>)}</div>}
+      <ul className="ov-stage-list">
+        {rows.map(r => (
+          <li key={r.key} className={`ov-stage${r.zero ? ' is-zero' : ''}`}>
+            <span className="ov-stage-key" style={{ background: r.c }} />
+            <span className="ov-stage-l">{r.label}</span>
+            <span className="ov-stage-n">{r.n}</span>
+            {r.note && <span className="ov-stage-note">{r.note}</span>}
+          </li>
+        ))}
+      </ul>
+      {foot && <div className="ov-stages-foot">{foot}</div>}
+    </section>
+  )
+}
+
+/* Vendli's MoneyCard, holding the score. */
+function ScoreCard({ score, band, checks, sub, split, label = 'YTGrowth score' }) {
+  return (
+    <section className="ov-money">
+      <span className="ov-money-k">{label}</span>
+      <div className="ov-money-row">
+        <div>
+          <p className="ov-money-v" style={{ color: score == null ? '#fff' : (BAND_TONE[band] || {}).dark || D_HI }}>{score ?? '–'}<small>/100</small></p>
+          {band && <p style={{ marginTop: '0.55rem' }}><span className="ov-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff' }}>{band}</span></p>}
+        </div>
+        <SegRing checks={checks} size={108} />
+      </div>
+      {sub && <p className="ov-money-sub">{sub}</p>}
+      {split && (
+        <dl className="ov-money-split">
+          {split.map(s => <div key={s.k}><dt>{s.k}</dt><dd>{s.v}</dd></div>)}
+        </dl>
+      )}
+    </section>
+  )
+}
+
+const SAMPLE_FIXES = [
+  { key: 'reach', title: 'Reach per sub', why: 'Your median video reaches less of your audience than channels your size.', amt: 11 },
+  { key: 'breakouts', title: 'Breakouts', why: 'One video in your last 50 reached 2x your median, none reached 5x.', amt: 5 },
+]
 
 /* ── Main component ─────────────────────────────────────────────────────── */
 export default function YoutubeChannelAudit() {
   useGlobalStyles()
-  const { isMobile, isTablet } = useBreakpoint()
 
   const [inputUrl, setInputUrl] = useState('')
   const [niche, setNiche]       = useState('')
@@ -321,6 +515,8 @@ export default function YoutubeChannelAudit() {
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get('c')
     if (c) {
+      // Reading the share link once on mount; the prerendered HTML has no ?c=.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setInputUrl(c)
       runAudit(c, '')
     }
@@ -333,6 +529,12 @@ export default function YoutubeChannelAudit() {
     // A niche picked before the first audit applies; after that, a new
     // channel starts from its own detected niche.
     runAudit(q, data ? '' : niche)
+    setData(null)
+  }
+
+  function tryHandle(h) {
+    setInputUrl(h)
+    runAudit(h, '')
     setData(null)
   }
 
@@ -351,340 +553,537 @@ export default function YoutubeChannelAudit() {
 
   const ch = data?.channel
   const ex = data?.extras || {}
-  const H1 = isMobile ? 36 : isTablet ? 50 : 58
-  const H2 = isMobile ? 28 : 40
+  const scored = data?.status === 'scored'
+  const checks = data?.checks || []
+  const fixes = data?.top_fixes || []
+  const gain = Math.round(fixes.reduce((n, f) => n + (f.points_missing || 0), 0))
+  const potential = scored ? Math.min(100, data.score + gain) : null
+  const pts = f => Math.max(1, Math.round(f.points_missing))
+  const handle = ch && shareParam(ch).startsWith('@') ? shareParam(ch) : null
+  const cons = checks.find(x => x.key === 'consistency')
+  const checkOf = key => checks.find(x => x.key === key) || {}
+  const pointsOf = key => { const c = checkOf(key); return c.scored === false ? null : c.points }
+  const strongCount = CHECK_ORDER.filter(k => (pointsOf(k) ?? -1) >= 75).length
 
   return (
-    <div style={{ fontFamily: SANS, background: 'var(--yte-bg)', color: 'var(--yte-ink)', overflowX: 'clip' }}>
+    <div style={{ fontFamily: SANS, background: PAPER, color: INK, overflowX: 'clip' }}>
       <SiteHeader />
       <FaqSchema items={FAQS} />
       {SCHEMA.map((ld, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       ))}
 
-      {/* ══ HERO + INPUT ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '60px 22px 44px' : '104px 48px 60px' }}>
-        <div className="cau-wrap" style={{ animation: 'cauFadeUp 0.5s ease both' }}>
-          <Eyebrow>Free tool</Eyebrow>
-          <h1 className="cau-h1" style={{ fontSize: H1, marginBottom: 22, maxWidth: 860 }}>Free YouTube Channel Audit</h1>
-          <p className="cau-lead" style={{ fontSize: isMobile ? 16 : 17.5, marginBottom: 28, maxWidth: 680, textWrap: 'pretty' }}>
-            Paste any channel and get a score out of 100 on six checks: upload consistency, recent momentum, reach per subscriber, engagement, breakouts and metadata. Each one is measured against real benchmarks from our own studies, with a fix for every weak spot.
-          </p>
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, maxWidth: 680, flexDirection: isMobile ? 'column' : 'row' }}>
-            <input
-              type="text"
-              value={inputUrl}
-              onChange={e => setInputUrl(e.target.value)}
-              placeholder="youtube.com/@channel  or  @handle  or  UCxxxxx..."
-              className="cau-input"
-              aria-label="YouTube channel URL, handle or ID"
-            />
-            <button type="submit" className="cau-btn" disabled={loading || !inputUrl.trim()}>
-              {loading ? 'Auditing…' : 'Audit channel'}
-            </button>
-          </form>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-            <label htmlFor="cau-niche" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 600, color: 'var(--yte-soft)' }}>Niche</label>
-            <select id="cau-niche" className="cau-select" value={niche} onChange={e => changeNiche(e.target.value)}>
-              {!data && <option value="">Detect from channel</option>}
-              {(data?.niches || DEFAULT_NICHES).map(n => (
-                <option key={n.key} value={n.key}>
-                  {n.label}{data && n.key === data.detected_niche ? ' (detected)' : ''}
-                </option>
-              ))}
-            </select>
-            <span style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-muted)' }}>Sets the engagement benchmark.</span>
-          </div>
-
-          {error && <p role="alert" style={{ fontFamily: SANS, fontSize: 13.5, color: 'var(--yte-accent)', marginTop: 14, fontWeight: 500 }}>{error}</p>}
-          <p style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-muted)', marginTop: 16, fontWeight: 600, letterSpacing: '0.04em' }}>
-            No signup. No email. No AI: public data and fixed rules.
-          </p>
-        </div>
-      </section>
-
-      {loading && !data && (
-        <section className="cau-section-pad" style={{ padding: '8px 48px 80px' }}>
-          <div className="cau-wrap" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-            <div style={{ width: 30, height: 30, border: '2.5px solid var(--yte-line)', borderTop: '2.5px solid var(--yte-accent)', borderRadius: '50%', animation: 'cauSpin 0.7s linear infinite' }} />
-            <p style={{ fontFamily: SANS, fontSize: 14, fontWeight: 500, color: 'var(--yte-soft)' }}>Reading the last 50 uploads from YouTube…</p>
-          </div>
-        </section>
-      )}
-
-      {/* ══ RESULTS ══ */}
-      {ch && (
-        <section ref={resultsRef} className="cau-section-pad" style={{ padding: isMobile ? '0 22px 72px' : '0 48px 88px', opacity: loading ? 0.55 : 1, transition: 'opacity 0.2s' }}>
-          <div className="cau-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-
-            {/* Channel card */}
-            <div className="cau-card" style={{ padding: isMobile ? 22 : 28, display: 'flex', alignItems: 'center', gap: isMobile ? 16 : 22, flexWrap: 'wrap' }}>
-              {ch.thumbnail
-                ? <img src={ch.thumbnail} alt={ch.title} style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-                : <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--yte-bg-2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: DISPLAY, fontSize: 28, fontWeight: 700, color: 'var(--yte-soft)' }}>{(ch.title || '?').charAt(0).toUpperCase()}</div>}
-              <div style={{ flex: 1, minWidth: 200 }}>
-                <h2 style={{ fontFamily: DISPLAY, fontSize: isMobile ? 23 : 28, fontWeight: 600, letterSpacing: '-0.4px', lineHeight: 1.12, marginBottom: 6 }}>{ch.title}</h2>
-                <p style={{ fontFamily: SANS, fontSize: 13, color: 'var(--yte-muted)', fontWeight: 500 }}>
-                  {[shareParam(ch).startsWith('@') ? shareParam(ch) : null, ch.country, ex.channel_age_years != null ? `${ex.channel_age_years} years on YouTube` : null].filter(Boolean).join(' · ')}
-                </p>
-              </div>
-              <a href={`https://www.youtube.com/channel/${ch.id}`} target="_blank" rel="noopener noreferrer" className="cau-ghost">Open on YouTube ↗</a>
-            </div>
-
-            <div className="cau-stat-grid">
-              <StatTile label="Subscribers" value={ch.subscriberHidden ? 'Hidden' : fmtNum(ch.subscribers)} />
-              <StatTile label="Total views" value={fmtNum(ch.total_views)} sub={ex.lifetime_views_per_video ? `${fmtNum(ex.lifetime_views_per_video)} per video, lifetime` : null} />
-              <StatTile label="Videos" value={fmtNum(ch.video_count)} />
-              <StatTile label="Uploads, last 90 days" value={ex.uploads_90d ?? '–'} />
-            </div>
-
-            {/* Score or "too new" */}
-            {data.status === 'scored' ? (
-              <div className="cau-card" style={{ padding: isMobile ? 24 : 32, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '220px 1fr', gap: isMobile ? 20 : 36, alignItems: 'center' }}>
-                <div>
-                  <p style={{ fontFamily: DISPLAY, fontSize: 84, fontWeight: 800, lineHeight: 0.9, letterSpacing: '-2px', color: bandColor(data.band), fontVariantNumeric: 'tabular-nums' }}>{data.score}</p>
-                  <p style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 700, color: bandColor(data.band), marginTop: 10 }}>{data.band}</p>
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-                    <p style={{ fontFamily: SANS, fontSize: 14, fontWeight: 700, color: 'var(--yte-ink)' }}>YTGrowth score: our estimate from public data</p>
-                    <EstimateTag color="var(--yte-muted)" />
-                  </div>
-                  <p style={{ fontFamily: SANS, fontSize: 14, color: 'var(--yte-soft)', lineHeight: 1.65, marginBottom: 14 }}>
-                    Six checks on the last {ex.sample_size} public uploads, weighted to a total out of 100, against {data.niche_label === 'All niches' ? 'all-niche' : data.niche_label} benchmarks. 80+ Strong, 60 to 79 Solid, 40 to 59 Needs work, under 40 At risk.
-                  </p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                    <button type="button" onClick={copyShare} className="cau-ghost">{copied ? 'Link copied' : 'Copy share link'}</button>
-                    <span style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-muted)' }}>{fmtDataDate(data.fetched_at)}</span>
-                  </div>
-                </div>
-              </div>
+      <div className="ov">
+        {/* ══ The greeting band ══ */}
+        <header className="ov-top">
+          <div className="ov-wrap">
+            <span className="ov-eyebrow">Free · No login · No AI</span>
+            {ch ? (
+              <h1 className="ov-title" style={{ maxWidth: '26ch', overflowWrap: 'anywhere' }}>
+                {ch.title} {scored ? <>scores <span className="ov-hl">{data.score}/100</span></> : <>is <span className="ov-hl">too new</span> to score</>}
+              </h1>
             ) : (
-              <div className="cau-card" style={{ padding: isMobile ? 24 : 32 }}>
-                <p style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 700, marginBottom: 10 }}>Too new to score</p>
-                <p style={{ fontFamily: SANS, fontSize: 14.5, color: 'var(--yte-soft)', lineHeight: 1.65, maxWidth: 640 }}>
-                  This channel has {ex.sample_size || 'no'} public upload{ex.sample_size === 1 ? '' : 's'}. The audit needs at least 5 to compare videos with each other, so there's no score yet. The basic stats above are live from YouTube.
-                </p>
-                <p style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-muted)', marginTop: 12 }}>{fmtDataDate(data.fetched_at)}</p>
-              </div>
+              <h1 className="ov-title">Free YouTube <span className="ov-hl">Channel Audit</span></h1>
             )}
+            <p className="ov-lede">
+              {ch
+                ? [handle, data.niche_label, ch.country, ex.channel_age_years != null ? `${ex.channel_age_years} years on YouTube` : null].filter(Boolean).join(' · ')
+                : 'Paste any channel. Get a score out of 100 on six checks, measured against benchmarks from 49,802 real videos, with a fix for every weak spot.'}
+            </p>
 
-            {/* Top fixes */}
-            {data.top_fixes?.length > 0 && (
-              <div className="cau-card" style={{ padding: isMobile ? 22 : 28 }}>
-                <h3 style={{ fontFamily: DISPLAY, fontSize: 21, fontWeight: 600, letterSpacing: '-0.3px', marginBottom: 6 }}>Your top {data.top_fixes.length} fixes</h3>
-                <p style={{ fontFamily: SANS, fontSize: 13, color: 'var(--yte-muted)', marginBottom: 16 }}>Ranked by how many points each one could add.</p>
-                <ol style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {data.top_fixes.map((f, i) => (
-                    <li key={f.key} style={{ display: 'grid', gridTemplateColumns: '32px 1fr', gap: 12 }}>
-                      <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: 'var(--yte-accent)' }}>{i + 1}</span>
-                      <div>
-                        <p style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: 'var(--yte-ink)', marginBottom: 3 }}>{f.title} <span style={{ color: 'var(--yte-muted)', fontWeight: 600 }}>· up to {Math.round(f.points_missing)} points</span></p>
-                        <p style={{ fontFamily: SANS, fontSize: 14.5, color: 'var(--yte-soft)', lineHeight: 1.6 }}>{f.fix}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+            <form onSubmit={handleSubmit} className="ov-search">
+              <input
+                type="text"
+                value={inputUrl}
+                onChange={e => setInputUrl(e.target.value)}
+                placeholder="Channel URL or @handle"
+                className="ov-input"
+                aria-label="YouTube channel URL, handle or ID"
+              />
+              <button type="submit" className="ov-btn" disabled={loading || !inputUrl.trim()}>
+                {loading ? 'Scanning' : <>Run audit <ArrowRight /></>}
+              </button>
+            </form>
 
-            {/* Six checks */}
-            {data.checks?.length > 0 && (
-              <div className="cau-check-grid">
-                {data.checks.map(c => <CheckCard key={c.key} c={c} />)}
-              </div>
-            )}
-
-            {/* Shown, not scored */}
-            {ex.sample_size > 0 && (
-              <div className="cau-card" style={{ padding: isMobile ? 22 : 28 }}>
-                <h3 style={{ fontFamily: DISPLAY, fontSize: 21, fontWeight: 600, letterSpacing: '-0.3px', marginBottom: 16 }}>More from the last {ex.sample_size} uploads <span style={{ fontFamily: SANS, fontSize: 13, color: 'var(--yte-muted)', fontWeight: 500 }}>(not scored)</span></h3>
-                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 18 }}>
-                  <div>
-                    <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--yte-muted)', marginBottom: 6 }}>Shorts vs long-form</p>
-                    <p style={{ fontFamily: SANS, fontSize: 14, color: 'var(--yte-ink)', lineHeight: 1.6 }}>
-                      {Math.round((ex.shorts_share || 0) * 100)}% Shorts ({ex.shorts_count}), {ex.long_count} long-form.<br />
-                      Median views: Shorts {fmtNum(ex.shorts_median_views)}, long-form {fmtNum(ex.long_median_views)}.
-                    </p>
-                    <p style={{ fontFamily: SANS, fontSize: 12, color: 'var(--yte-muted)', marginTop: 4 }}>A Short here means 3 minutes or less, an approximation: YouTube's API doesn't label Shorts.</p>
-                  </div>
-                  <div>
-                    <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--yte-muted)', marginBottom: 6 }}>Usual upload time</p>
-                    <p style={{ fontFamily: SANS, fontSize: 14, color: 'var(--yte-ink)', lineHeight: 1.6 }}>
-                      {ex.top_weekday ? `${ex.top_weekday}s, ${String(ex.top_hour_utc).padStart(2, '0')}:00 UTC` : '–'}
-                    </p>
-                    <p style={{ fontFamily: SANS, fontSize: 12, color: 'var(--yte-muted)', marginTop: 4 }}>Most common weekday and hour across these uploads.</p>
-                  </div>
-                  <div>
-                    <p style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--yte-muted)', marginBottom: 6 }}>Most viewed</p>
-                    {ex.most_viewed && (
-                      <a href={`https://www.youtube.com/watch?v=${ex.most_viewed.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'flex', gap: 10 }}>
-                        {ex.most_viewed.thumbnail && <img src={ex.most_viewed.thumbnail} alt="" style={{ width: 96, aspectRatio: '16/9', objectFit: 'cover', flexShrink: 0 }} />}
-                        <span style={{ fontFamily: SANS, fontSize: 13.5, color: 'var(--yte-ink)', lineHeight: 1.4 }}>{ex.most_viewed.title}<br /><span style={{ color: 'var(--yte-muted)' }}>{fmtNum(ex.most_viewed.views)} views</span></span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Limits + CTA */}
-            <div style={{ background: 'var(--yte-ink)', padding: isMobile ? 26 : 34, color: '#fff' }}>
-              <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-start' : 'center', gap: isMobile ? 18 : 28 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: SANS, fontSize: 15, color: '#fff', fontWeight: 700, marginBottom: 10 }}>What this audit can't see: CTR, retention, traffic sources and audience.</p>
-                  <p style={{ fontFamily: SANS, fontSize: 14.5, color: 'rgba(255,255,255,0.7)', lineHeight: 1.65 }}>
-                    The full Channel Audit reads those from your own channel, covers 10 areas and ranks what to fix first. Pay as you go from $5 with credits that never expire, or subscribe monthly or yearly.
-                  </p>
-                </div>
-                <a href="/features/channel-audit" className="cau-btn" style={{ padding: '16px 28px', flexShrink: 0 }}>See the full audit →</a>
-              </div>
+            <div className="ov-tools">
+              {!data && <>
+                <span>Try</span>
+                {TRY.map(h => <button key={h} type="button" className="ov-chip" onClick={() => tryHandle(h)} disabled={loading}>{h}</button>)}
+                <span className="ov-sepv" />
+              </>}
+              <label htmlFor="ov-niche">Niche</label>
+              <select id="ov-niche" className="ov-select" value={niche} onChange={e => changeNiche(e.target.value)}>
+                {!data && <option value="">Detect from channel</option>}
+                {(data?.niches || DEFAULT_NICHES).map(n => (
+                  <option key={n.key} value={n.key}>
+                    {n.label}{data && n.key === data.detected_niche ? ' (detected)' : ''}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <DataFromYouTube />
+            {error && <p role="alert" className="ov-err">{error}</p>}
+          </div>
+        </header>
+
+        {/* ══ Scanning ══ */}
+        {loading && !data && (
+          <div className="ov-body" ref={resultsRef}>
+            <div className="ov-wrap">
+              <section className="ov-card ov-card-pad" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                <span className="ov-spin" />
+                <p style={{ fontWeight: 700 }}>Reading the last 50 uploads from YouTube</p>
+              </section>
+            </div>
+          </div>
+        )}
+
+        {/* ══ Idle: the same dashboard, filled with a sample channel ══ */}
+        {!data && !loading && (
+          <div className="ov-body">
+            <div className="ov-wrap">
+              <div className="ov-grid is-score-first">
+                <div className="ov-col">
+                  <Tasks
+                    title="Fix these first"
+                    lede="A sample audit: every weak check comes with a fix, ranked by the points it is worth."
+                    link={<span className="ov-head-note">Sample</span>}
+                    rows={SAMPLE_FIXES.map(f => ({ ...f, href: '#how-it-works', pill: f.key === 'reach' ? 'Biggest gain' : null, pillTone: 'is-money' }))}
+                    foot={<span>Do both: <strong>71</strong> could reach <strong>87</strong></span>}
+                  />
+                  <Mission
+                    title="Six checks"
+                    lede="Checks at 75 or more are ticked. The rest get a fix."
+                    done={EXAMPLE.filter(c => c.points >= 75).length}
+                    steps={EXAMPLE.map(c => ({
+                      key: c.key, title: CHECK_NAMES[c.key], note: WEIGHTS.find(w => w.key === c.key).short,
+                      state: c.points >= 75 ? 'done' : c.key === 'reach' ? 'next' : null,
+                      tick: String(c.points), tickTone: c.points >= 75 ? 'on' : c.points < 45 ? 'low' : null,
+                    }))}
+                  />
+                </div>
+                <aside className="ov-rail">
+                  <ScoreCard
+                    label="Sample score"
+                    score={71} band="Solid" checks={EXAMPLE}
+                    sub="A beauty channel with 73.4K subscribers."
+                    split={[{ k: 'Checks', v: '6' }, { k: 'Videos read', v: 'Last 50' }, { k: 'Benchmarked on', v: '49,802' }, { k: 'Logins', v: '0' }]}
+                  />
+                  <Mission
+                    title="What this can't see"
+                    lede="Only in YouTube Studio, for the owner."
+                    plain done={0}
+                    steps={[['ctr', 'Click-through rate'], ['ret', 'Retention'], ['src', 'Traffic sources'], ['aud', 'Audience']].map(([key, title]) => ({ key, title, state: 'locked', note: 'Full audit only' }))}
+                    next={{ label: 'Full Channel Audit', href: '/features/channel-audit', cta: 'See it' }}
+                  />
+                </aside>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ Results ══ */}
+        {ch && (
+          <div className="ov-body" ref={resultsRef} style={{ opacity: loading ? 0.5 : 1, transition: 'opacity .2s', scrollMarginTop: 64 }}>
+            <div className="ov-wrap">
+              <div className="ov-grid is-score-first">
+
+                {/* ── Main column ── */}
+                <div className="ov-col">
+                  {!scored ? (
+                    <section className="ov-clear">
+                      <h2>Too new to score</h2>
+                      <p>This channel has {ex.sample_size || 'no'} public upload{ex.sample_size === 1 ? '' : 's'}. The audit needs at least 5 to compare videos with each other.</p>
+                      <a href="/blog/youtube-channel-audit" className="ov-btn">Audit it by hand <ArrowRight /></a>
+                    </section>
+                  ) : fixes.length === 0 ? (
+                    <section className="ov-clear">
+                      <h2>Nothing to fix</h2>
+                      <p>Every check is at full marks. Look at your breakouts for what to make more of.</p>
+                      <a href="#check-breakouts" className="ov-btn">See breakouts <ArrowRight /></a>
+                    </section>
+                  ) : (
+                    <Tasks
+                      title="Fix these first"
+                      lede={`${fixes.length} fix${fixes.length === 1 ? '' : 'es'}, ranked by the points each one is worth.`}
+                      link={<a href="#checks" className="ov-link">All checks</a>}
+                      rows={fixes.map((f, i) => ({
+                        key: f.key, title: f.title, why: f.fix, amt: pts(f), href: `#check-${f.key}`,
+                        pill: i === 0 ? 'Biggest gain' : null, pillTone: 'is-money',
+                      }))}
+                      foot={<span>Do all {fixes.length}: <strong>{data.score}</strong> could reach <strong>{potential}</strong></span>}
+                    />
+                  )}
+
+                  {scored && (
+                    <Mission
+                      title="Six checks"
+                      lede="Checks at 75 or more are ticked. Tap a score for the detail."
+                      done={strongCount}
+                      steps={CHECK_ORDER.map(key => {
+                        const c = checkOf(key), p = pointsOf(key)
+                        return {
+                          key, title: CHECK_NAMES[key], note: c.headline,
+                          state: p != null && p >= 75 ? 'done' : fixes[0]?.key === key ? 'next' : null,
+                          tick: p == null ? 'n/a' : String(p), href: `#check-${key}`,
+                          tickTone: p == null ? null : p >= 75 ? 'on' : p < 45 ? 'low' : null,
+                        }
+                      })}
+                      next={fixes[0] ? { label: fixes[0].title, href: `#check-${fixes[0].key}`, cta: 'Open the fix' } : null}
+                    />
+                  )}
+
+                </div>
+
+                {/* ── Rail ── */}
+                <aside className="ov-rail">
+                  <ScoreCard
+                    score={scored ? data.score : null}
+                    band={scored ? data.band : null}
+                    checks={checks}
+                    sub={scored ? (fixes.length ? `Do all ${fixes.length} fixes and it could reach ${potential}.` : 'Every check is at full marks.') : 'Needs 5 public uploads to score.'}
+                    split={[
+                      { k: 'Subscribers', v: ch.subscriberHidden ? 'Hidden' : fmtNum(ch.subscribers) },
+                      { k: 'Total views', v: fmtNum(ch.total_views) },
+                      { k: 'Videos', v: fmtNum(ch.video_count) },
+                      { k: 'Uploads, 90 days', v: ex.uploads_90d ?? '–' },
+                    ]}
+                  />
+
+                  <section className="ov-store">
+                    <span className="ov-store-k">Share this audit</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.75rem' }}>
+                      {ch.thumbnail && <img src={ch.thumbnail} alt="" className="ov-avatar" referrerPolicy="no-referrer" />}
+                      <div style={{ minWidth: 0 }}>
+                        <p style={{ fontWeight: 700, overflowWrap: 'anywhere', lineHeight: 1.3 }}>{ch.title}</p>
+                        {cons?.days_since_last != null && <p style={{ fontSize: 'var(--ov-xs)', color: SOFT }}>Last upload {cons.days_since_last === 0 ? 'today' : `${cons.days_since_last} day${cons.days_since_last === 1 ? '' : 's'} ago`}</p>}
+                      </div>
+                    </div>
+                    <p className="ov-store-url">ytgrowth.io/tools/youtube-channel-audit?c={shareParam(ch)}</p>
+                    <div className="ov-store-acts">
+                      <button type="button" onClick={copyShare} className="ov-btn">{copied ? <><Check /> Copied</> : <><Copy /> Copy link</>}</button>
+                      <a href={`https://www.youtube.com/channel/${ch.id}`} target="_blank" rel="noopener noreferrer" className="ov-btn is-ghost" aria-label="View on YouTube">YouTube <ExternalLink /></a>
+                    </div>
+                  </section>
+
+                  <Mission
+                    title="What this can't see"
+                    lede="Only in YouTube Studio, for the owner."
+                    plain done={0}
+                    steps={[['ctr', 'Click-through rate'], ['ret', 'Retention'], ['src', 'Traffic sources'], ['aud', 'Audience']].map(([key, title]) => ({ key, title, state: 'locked', note: 'Full audit only' }))}
+                    next={{ label: 'Full Channel Audit', href: '/features/channel-audit', cta: 'See it' }}
+                  />
+                </aside>
+              </div>
+
+              <div className="ov-col" style={{ marginTop: '1.5rem' }}>
+                  {checks.length > 0 && (
+                    <section className="ov-card ov-card-pad" id="checks" style={{ scrollMarginTop: 96 }}>
+                      <div className="ov-head">
+                        <div>
+                          <h2>Check by check</h2>
+                          <p>The tick on each bar is the benchmark.</p>
+                        </div>
+                        <span className="ov-head-note">{checks.length} checks</span>
+                      </div>
+                      <ul className="tp-list is-checks">
+                        {checks.map(c => <CheckItem key={c.key} c={c} />)}
+                      </ul>
+                    </section>
+                  )}
+
+                  {ex.sample_size > 0 && (
+                    <section className="ov-card ov-card-pad">
+                      <div className="ov-head">
+                        <div>
+                          <h2>{ex.sample_size === 1 ? 'From the last upload' : `From the last ${ex.sample_size} uploads`}</h2>
+                          <p>Context for the score, not scored itself.</p>
+                        </div>
+                      </div>
+                      <ul className="tp-list">
+                        <li className="tp-item is-row">
+                          {ex.most_viewed?.thumbnail
+                            ? <div className="tp-img is-video"><img src={ex.most_viewed.thumbnail} alt="" referrerPolicy="no-referrer" /></div>
+                            : <div className="tp-img tp-fig"><span className="tp-fig-ico"><Ic i={Trophy} /></span></div>}
+                          <div className="tp-main">
+                            <span className="ms-next-k">Most viewed</span>
+                            <h3 className="tp-name is-clamp">{ex.most_viewed?.title || '–'}</h3>
+                            <dl className="tp-money"><div><dt>Views</dt><dd>{fmtNum(ex.most_viewed?.views)}</dd></div></dl>
+                            {ex.most_viewed && <a href={`https://www.youtube.com/watch?v=${ex.most_viewed.id}`} target="_blank" rel="noopener noreferrer" className="ov-btn is-ghost tp-btn">Watch <ExternalLink /></a>}
+                          </div>
+                        </li>
+                        <li className="tp-item">
+                          <div className="tp-img tp-fig">
+                            <div className="tp-fig-top"><span className="tp-fig-ico"><Ic i={Smartphone} /></span></div>
+                            <p className="tp-fig-v">{Math.round((ex.shorts_share || 0) * 100)}%<small>Shorts</small></p>
+                            <div className="tp-meter" style={{ background: inkA(0.18) }}><span style={{ width: `${(ex.shorts_share || 0) * 100}%`, background: INK }} /></div>
+                          </div>
+                          <div className="tp-main">
+                            <h3 className="tp-name">Format mix</h3>
+                            <dl className="tp-money">
+                              <div><dt>Shorts</dt><dd>{ex.shorts_count}</dd></div>
+                              <div><dt>Long-form</dt><dd>{ex.long_count}</dd></div>
+                              <div><dt>Median, long-form</dt><dd>{fmtNum(ex.long_median_views)}</dd></div>
+                              <div><dt>Median, Shorts</dt><dd>{fmtNum(ex.shorts_median_views)}</dd></div>
+                            </dl>
+                          </div>
+                        </li>
+                        <li className="tp-item">
+                          <div className="tp-img tp-fig">
+                            <div className="tp-fig-top"><span className="tp-fig-ico"><Ic i={Clock} /></span></div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3 }}>
+                              {WEEK.map(d => {
+                                const on = d === ex.top_weekday
+                                return <span key={d} style={{ height: 30, display: 'grid', placeItems: 'center', background: on ? INK : '#fff', color: on ? '#fff' : MUT, fontSize: 11, fontWeight: 800 }}>{d.charAt(0)}</span>
+                              })}
+                            </div>
+                          </div>
+                          <div className="tp-main">
+                            <h3 className="tp-name">Usual upload</h3>
+                            <dl className="tp-money">
+                              <div><dt>Day</dt><dd>{ex.top_weekday || '–'}</dd></div>
+                              <div><dt>Hour, UTC</dt><dd>{ex.top_weekday ? `${String(ex.top_hour_utc).padStart(2, '0')}:00` : '–'}</dd></div>
+                            </dl>
+                          </div>
+                        </li>
+                      </ul>
+                      <p className="tp-note">A Short here means 3 minutes or less, an approximation: YouTube's API doesn't label Shorts.</p>
+                    </section>
+                  )}
+                              </div>
+
+              <div className="ov-foot-meta">
+                {scored && <EstimateTag color={MUT} label="YTGrowth estimate, not a YouTube metric" />}
+                <span>{fmtDataDate(data.fetched_at)}</span>
+              </div>
+              <div style={{ marginTop: 8 }}><DataFromYouTube /></div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ 01 Method ══ */}
+        <section className="ov-sec" id="how-it-works">
+          <div className="ov-wrap">
+            <SecHead n="01" kicker="Method" title="How the score works" lede="Three steps, about two seconds, and 3 units of our daily YouTube API quota per channel." />
+            <ul className="tp-list" style={{ marginBottom: '1.5rem' }}>
+              {[
+                { I: Search, t: 'Read', d: 'The channel\u2019s public stats and its last 50 uploads: views, likes, comments, length, title, description and tags.' },
+                { I: ListChecks, t: 'Check', d: 'Six checks run on that data. Each one scores 0 to 100 against a benchmark from our own studies.' },
+                { I: Gauge, t: 'Score', d: 'A weighted total out of 100, so a weak upload schedule costs more than a missing tag. Plus the three fixes worth the most.' },
+              ].map((s, i) => (
+                <li key={s.t} className="tp-item">
+                  <div className="tp-img tp-fig" style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center' }}>
+                    <span className="tp-fig-ico">{createElement(s.I, { size: 17, strokeWidth: 2.2, 'aria-hidden': 'true' })}</span>
+                    <span className="ov-task-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
+                  <div className="tp-main">
+                    <h3 className="tp-name" style={{ fontSize: 'var(--ov-md)' }}>{s.t}</h3>
+                    <p className="ov-copy">{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="ov-g2">
+              <Stages
+                title="Where the 100 points come from"
+                note="Weights"
+                segs={CHECK_ORDER.map(k => ({ key: k, c: CHECK_HUES[k], w: CHECK_WEIGHTS[k] }))}
+                rows={WEIGHTS.map(w => ({ key: w.key, c: CHECK_HUES[w.key], label: w.check, n: `${CHECK_WEIGHTS[w.key]} pts`, note: w.short }))}
+              />
+              <Mission
+                title="Rules that keep it honest"
+                lede="Applied to every channel, every time."
+                plain done={RULES.length}
+                steps={RULES.map(r => ({ key: r.t, title: r.t, note: r.s, state: 'done' }))}
+              />
+            </div>
           </div>
         </section>
-      )}
 
-      {/* ══ HOW THE SCORE WORKS ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '64px 22px' : '96px 48px', background: 'var(--yte-surface)', borderTop: '1px solid var(--yte-line)', borderBottom: '1px solid var(--yte-line)' }}>
-        <div className="cau-wrap cau-body">
-          <SectionTitle eyebrow="Method" size={H2}>How the score works</SectionTitle>
-          <p style={{ maxWidth: 760 }}>
-            The audit reads three things from the YouTube Data API: the channel's public stats, its last 50 uploads, and each of those videos' views, likes, comments, length, title, description and tags. That costs 3 units of our daily API quota and takes a couple of seconds. Then six checks run on that data. Each check scores 0 to 100, and the total is a weighted sum, so a weak upload schedule costs more than a missing tag.
-          </p>
-          <div style={{ overflowX: 'auto', margin: '24px 0' }}>
-            <table className="cau-table">
-              <thead><tr><th>Check</th><th>Weight</th><th>What it measures</th></tr></thead>
-              <tbody>
-                {WEIGHTS.map(w => <tr key={w.check}><td>{w.check}</td><td style={{ fontVariantNumeric: 'tabular-nums' }}>{w.weight}</td><td>{w.measures}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-          <p style={{ maxWidth: 760 }}>
-            A few rules keep the numbers honest. Videos under 7 days old are left out of every views figure, because their views are still climbing. Every figure is a median, never an average, so one viral video can't hide a slump. Shorts and long-form are judged separately, and a Short here means 3 minutes or less, which is an approximation because YouTube's API doesn't say which videos are Shorts. If a channel hides its likes on a video, that video is dropped from the engagement check, and any check with fewer than 5 usable videos says "Not enough data" and leaves the score instead of guessing. Channels with fewer than 5 public uploads get basic stats and no score.
-          </p>
-          <p style={{ maxWidth: 760 }}>
-            Every fix sentence is written in advance, one per band of each check. Nothing on this page is generated by AI: the same channel on the same day always gets the same score.
-          </p>
-        </div>
-      </section>
-
-      {/* ══ BENCHMARKS ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '64px 22px' : '96px 48px' }}>
-        <div className="cau-wrap cau-body" style={{ maxWidth: 1040 }}>
-          <SectionTitle eyebrow="Benchmarks" size={H2}>Where the benchmarks come from</SectionTitle>
-          <div style={{ maxWidth: 760 }}>
-            <p>
-              <strong style={{ color: 'var(--yte-ink)' }}>Reach per subscriber.</strong> Our <a href="/blog/youtube-views-per-sub-tier">views per subscriber study</a> measured 1,152 channels and 55,964 videos. The median upload reaches 10.58% of subscribers at 10K, 5.29% at 100K and 2.93% at 1M. The audit draws a line between those three points on a log scale and reads off the benchmark for your exact subscriber count. Below 10K it uses the 10K figure, the smallest tier in the study, and the check says so.
-            </p>
-            <p>
-              <strong style={{ color: 'var(--yte-ink)' }}>Engagement.</strong> Our <a href="/blog/youtube-engagement-rate">engagement rate study</a> measured (likes + comments) / views across 49,802 videos. Long-form medians run from 2.290% in news to 4.659% in beauty, so the audit compares you with your own niche, not one site-wide number. For niches the study didn't publish a figure for (vlogs, sports, comedy, entertainment, and channels in no clear niche), it uses the median for your subscriber tier from the same study instead.
-            </p>
-            <p>
-              <strong style={{ color: 'var(--yte-ink)' }}>Breakouts.</strong> Our <a href="/blog/youtube-viral-views-multiple">viral views study</a> checked 54,880 videos against each channel's own median: 22.4% reach 2x and about 8% reach 5x. The audit uses the same idea, an <a href="/blog/youtube-outlier-video">outlier score</a>, on your last 50 uploads.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ══ LIMITS + READING ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '64px 22px' : '96px 48px', background: 'var(--yte-surface)', borderTop: '1px solid var(--yte-line)', borderBottom: '1px solid var(--yte-line)' }}>
-        <div className="cau-wrap cau-body">
-          <SectionTitle eyebrow="Limits" size={H2}>What a free audit can't see</SectionTitle>
-          <p style={{ maxWidth: 760 }}>
-            Click-through rate, audience retention, traffic sources and audience demographics are private. YouTube only shows them to the channel owner in YouTube Studio, and they explain most of why a video does or doesn't take off. This audit can tell you that your last 10 videos get fewer views than the 40 before, but not whether that's because fewer people clicked or because more people left early. Treat the score as a first pass from the outside, then open Studio, or run the <a href="/features/channel-audit">full Channel Audit</a>, to find the cause.
-          </p>
-
-          <div style={{ marginTop: 56 }}>
-            <SectionTitle eyebrow="Reading it" size={H2}>How to read your score</SectionTitle>
-          </div>
-          <div style={{ overflowX: 'auto', marginBottom: 20 }}>
-            <table className="cau-table">
-              <thead><tr><th>Band</th><th>Score</th><th>What to do first</th></tr></thead>
-              <tbody>
-                {BANDS.map(b => <tr key={b.band}><td style={{ color: bandColor(b.band) }}>{b.band}</td><td style={{ whiteSpace: 'nowrap' }}>{b.range}</td><td>{b.what}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-          <p style={{ maxWidth: 760 }}>
-            The top three fixes are ranked by points on the table: a check's weight times the points it's missing. Do the first one before the others. A low score isn't a verdict on the content: a channel that paused for two months loses most of its consistency points, and those come back as soon as uploads restart.
-          </p>
-        </div>
-      </section>
-
-      {/* ══ BY HAND ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '64px 22px' : '96px 48px' }}>
-        <div className="cau-wrap cau-body">
-          <SectionTitle eyebrow="By hand" size={H2}>How to audit a channel by hand</SectionTitle>
-          <p style={{ maxWidth: 760 }}>
-            If it's your channel, YouTube Studio has the private half of the picture. Six steps, about 30 minutes. The full walkthrough is in our <a href="/blog/youtube-channel-audit">YouTube channel audit guide</a>.
-          </p>
-          <ol style={{ maxWidth: 760, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
-            {HAND_STEPS.map((s, i) => <li key={i} style={{ fontFamily: SANS, fontSize: 15.5, color: 'var(--yte-soft)', lineHeight: 1.7 }}>{s}</li>)}
-          </ol>
-          <p style={{ maxWidth: 760, marginTop: 20 }}>
-            Views falling with no obvious cause? Read <a href="/blog/youtube-views-dropped-suddenly">why YouTube views drop suddenly</a> and <a href="/blog/youtube-channel-plateau">how to get past a plateau</a>.
-          </p>
-        </div>
-      </section>
-
-      {/* ══ RELATED ══ */}
-      <section className="cau-section-pad" style={{ padding: isMobile ? '64px 22px' : '88px 48px', background: 'var(--yte-surface)', borderTop: '1px solid var(--yte-line)', borderBottom: '1px solid var(--yte-line)' }}>
-        <div className="cau-wrap">
-          <SectionTitle eyebrow="Go further" size={H2}>The studies and tools behind the audit</SectionTitle>
-          <div className="cau-grow-grid">
-            {RELATED.map(r => (
-              <a key={r.href} href={r.href} className="cau-grow-card">
-                <div style={{ fontFamily: SANS, fontSize: 11, fontWeight: 600, color: 'var(--yte-accent)', letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 12 }}>{r.label}</div>
-                <h3 style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 600, color: 'var(--yte-ink)', letterSpacing: '-0.2px', marginBottom: 8, lineHeight: 1.25 }}>{r.title}</h3>
-                <p style={{ fontFamily: SANS, fontSize: 13.5, color: 'var(--yte-soft)', lineHeight: 1.6 }}>{r.body}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══ FAQ ══ */}
-      <div className="cau-section-pad" style={{ padding: isMobile ? '60px 22px' : '104px 48px' }}>
-        <div style={{ maxWidth: 1080, margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '320px 1fr', gap: isMobile ? 36 : 80, alignItems: 'start' }}>
-          <div>
-            <Eyebrow>Frequently asked</Eyebrow>
-            <h2 className="cau-h2" style={{ fontSize: 'clamp(34px, 4.4vw, 50px)', marginBottom: 14 }}>Audit, <em>answered.</em></h2>
-            <p className="cau-lead" style={{ fontSize: 14.5, maxWidth: 300 }}>
-              Still unsure? <a href="/contact" className="cau-link">Email us.</a>
-            </p>
-          </div>
-          <div style={{ borderTop: '1px solid var(--yte-line)' }}>
-            {FAQS.map((item, i) => {
-              const isOpen = openFaq === i
-              return (
-                <div key={i} style={{ borderBottom: '1px solid var(--yte-line)' }}>
-                  <div
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                    role="button" tabIndex={0} aria-expanded={isOpen}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenFaq(isOpen ? null : i) } }}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, padding: isMobile ? '20px 0' : '24px 0', cursor: 'pointer', userSelect: 'none' }}
-                  >
-                    <h3 style={{ flex: 1, fontFamily: DISPLAY, fontSize: isMobile ? 18 : 20, fontWeight: 600, color: isOpen ? 'var(--yte-accent)' : 'var(--yte-ink)', lineHeight: 1.3, letterSpacing: '-0.2px' }}>{item.q}</h3>
-                    <span aria-hidden="true" style={{ flexShrink: 0, fontFamily: SANS, fontSize: 26, fontWeight: 300, color: 'var(--yte-accent)', lineHeight: 1, transform: isOpen ? 'rotate(45deg)' : 'none', transition: 'transform 0.2s' }}>+</span>
-                  </div>
-                  <div className={`cau-faq-answer${isOpen ? ' open' : ''}`}>
-                    <div className="cau-faq-answer-inner">
-                      <p style={{ fontFamily: SANS, fontSize: isMobile ? 14.5 : 15.5, color: 'var(--yte-soft)', lineHeight: 1.78, paddingBottom: isMobile ? 22 : 26, maxWidth: 680 }}>{item.a}</p>
-                    </div>
+        {/* ══ 02 Benchmarks ══ */}
+        <section className="ov-sec is-cream">
+          <div className="ov-wrap">
+            <SecHead n="02" kicker="Benchmarks" title="Where the benchmarks come from" lede="Every check compares you with a number from one of our own studies, not a rule of thumb." />
+            <ul className="tp-list">
+              <li className="tp-item">
+                <div className="tp-img tp-fig" style={{ background: '#fff' }}>
+                  <div className="tp-fig-top"><span className="tp-fig-ico"><Ic i={Users} /></span><span className="ov-pill">Views / subs</span></div>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 96 }}>
+                    {[['10K', 10.58], ['100K', 5.29], ['1M', 2.93]].map(([l, v]) => (
+                      <div key={l} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, justifyContent: 'flex-end', height: '100%' }}>
+                        <span style={{ fontSize: 'var(--ov-2xs)', fontWeight: 800 }}>{v}%</span>
+                        <span style={{ width: '100%', height: `${(v / 10.58) * 64}px`, background: inkA(v > 10 ? 1 : v > 5 ? 0.6 : 0.3) }} />
+                        <span style={{ fontSize: 'var(--ov-2xs)', fontWeight: 600, color: MUT }}>{l}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              )
-            })}
+                <div className="tp-main">
+                  <h3 className="tp-name" style={{ fontSize: 'var(--ov-md)' }}>Reach per subscriber</h3>
+                  <p className="ov-copy">1,152 channels and 55,964 videos, from our <a href="/blog/youtube-views-per-sub-tier">views per sub study</a>. Your benchmark is read off this curve for your size.</p>
+                </div>
+              </li>
+              <li className="tp-item">
+                <div className="tp-img tp-fig" style={{ background: '#fff' }}>
+                  <div className="tp-fig-top"><span className="tp-fig-ico"><Ic i={Heart} /></span><span className="ov-pill">By niche</span></div>
+                  <div style={{ display: 'grid', gap: 10 }}>
+                    {[['Beauty, highest', 4.659], ['News, lowest', 2.29]].map(([l, v]) => (
+                      <div key={l}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--ov-xs)', fontWeight: 700, marginBottom: 4 }}><span>{l}</span><span>{v.toFixed(2)}%</span></div>
+                        <div className="tp-meter"><span style={{ width: `${(v / 5) * 100}%`, background: inkA(v > 4 ? 1 : 0.45) }} /></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="tp-main">
+                  <h3 className="tp-name" style={{ fontSize: 'var(--ov-md)' }}>Engagement by niche</h3>
+                  <p className="ov-copy">49,802 videos, from our <a href="/blog/youtube-engagement-rate">engagement rate study</a>. You are compared with your own niche.</p>
+                </div>
+              </li>
+              <li className="tp-item">
+                <div className="tp-img tp-fig" style={{ background: '#fff' }}>
+                  <div className="tp-fig-top"><span className="tp-fig-ico"><Ic i={Zap} /></span><span className="ov-pill">Breakout odds</span></div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    {[['reach 2x', 22.4], ['reach 5x', 8]].map(([l, v]) => (
+                      <div key={l}>
+                        <p className="tp-fig-v" style={{ fontSize: 'var(--ov-xl)' }}>{v}<small>%</small></p>
+                        <p style={{ fontSize: 'var(--ov-2xs)', fontWeight: 700, color: MUT, marginTop: 4 }}>{l}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="tp-main">
+                  <h3 className="tp-name" style={{ fontSize: 'var(--ov-md)' }}>Breakout odds</h3>
+                  <p className="ov-copy">54,880 videos, from our <a href="/blog/youtube-viral-views-multiple">viral views study</a>, applied as an <a href="/blog/youtube-outlier-video">outlier score</a>.</p>
+                </div>
+              </li>
+            </ul>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div className="cau-section-pad" style={{ padding: isMobile ? '0 22px 40px' : '0 48px 48px' }}>
-        <div className="cau-wrap"><DataFromYouTube /></div>
+        {/* ══ 03 Limits ══ */}
+        <section className="ov-sec">
+          <div className="ov-wrap">
+            <SecHead n="03" kicker="Limits" title="What a free audit can't see" lede="YouTube only shows click-through rate, retention, traffic sources and audience to the channel owner, in YouTube Studio. They explain most of why a video does or doesn't take off." />
+            <div className="ov-g2" style={{ marginBottom: '1.5rem' }}>
+              <Mission
+                title="Public"
+                lede="What this audit reads"
+                plain done={3}
+                steps={['Subscribers, views, upload dates', 'Likes and comments, last 50 uploads', 'Titles, descriptions, tags, chapters'].map(t => ({ key: t, title: t, state: 'done' }))}
+              />
+              <Mission
+                title="Private"
+                lede="Only in YouTube Studio"
+                plain done={0}
+                steps={['Click-through rate', 'Retention and drop-off', 'Traffic sources and audience'].map(t => ({ key: t, title: t, state: 'locked' }))}
+              />
+            </div>
+            <section className="ov-store" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+              <p className="ov-copy" style={{ flex: '1 1 320px' }}>The score shows that views fell, not why. For clicks and retention, open Studio or run the full audit.</p>
+              <a href="/features/channel-audit" className="ov-btn">Full Channel Audit <ArrowRight /></a>
+            </section>
+          </div>
+        </section>
+
+        {/* ══ 04 Reading the score ══ */}
+        <section className="ov-sec is-cream">
+          <div className="ov-wrap">
+            <SecHead n="04" kicker="Reading it" title="How to read your score" />
+            <div className="ov-g2" style={{ alignItems: 'stretch' }}>
+              <Stages
+                title="Score bands"
+                note="0 to 100"
+                segs={BANDS.map(b => ({ key: b.band, c: BAND_TONE[b.band].c, w: b.to - b.from }))}
+                scale={[0, 40, 60, 80, 100]}
+                rows={[...BANDS].reverse().map(b => ({ key: b.band, c: BAND_TONE[b.band].c, label: b.band, n: b.range, note: b.s }))}
+              />
+              <div className="ov-col">
+              <section className="ov-card ov-card-pad">
+                <div className="ov-head"><h2>How fixes are ranked</h2></div>
+                <div className="fx-eq">
+                  <div className="fx-t"><span>Weight</span><b>20</b></div>
+                  <i>×</i>
+                  <div className="fx-t"><span>Points missing</span><b>55%</b></div>
+                  <i>=</i>
+                  <div className="fx-t is-gain"><span>Fix worth</span><b>+11</b></div>
+                </div>
+              </section>
+              <section className="ov-money" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <span className="ov-money-k">Reading the ring</span>
+                <div className="ov-money-row">
+                  <p className="ov-money-sub" style={{ marginTop: 0, fontSize: 'var(--ov-sm)', maxWidth: '26ch' }}>One segment per check. Its length is the weight, the lit part is the points earned.</p>
+                  <SegRing checks={EXAMPLE} size={108} />
+                </div>
+              </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ══ 05 By hand ══ */}
+        <section className="ov-sec">
+          <div className="ov-wrap">
+            <SecHead n="05" kicker="By hand" title="How to audit a channel by hand" lede={<>If it's your channel, YouTube Studio has the private half of the picture. The full walkthrough is in our <a href="/blog/youtube-channel-audit" className="ov-link">channel audit guide</a>.</>} />
+            <Tasks
+              title="Six steps in YouTube Studio"
+              lede="In Analytics, called Insights on newer desktop layouts. Advanced mode has the detailed numbers."
+              link={<span className="ov-head-note">About 30 min</span>}
+              rows={HAND_STEPS.map(s => ({ key: s.t, title: s.t, why: s.s, where: s.where }))}
+              foot={<span>Views falling with no obvious cause? Read <a href="/blog/youtube-views-dropped-suddenly" className="ov-link">why views drop suddenly</a> and <a href="/blog/youtube-channel-plateau" className="ov-link">how to beat a plateau</a>.</span>}
+            />
+          </div>
+        </section>
+
+        {/* ══ 06 Go further ══ */}
+        <section className="ov-sec is-cream">
+          <div className="ov-wrap">
+            <SecHead n="06" kicker="Go further" title="The studies and tools behind the audit" />
+            <ul className="ws-list is-2">
+              {RELATED.map(r => (
+                <li key={r.href}>
+                  <a href={r.href} className="ws-link is-tall">
+                    <span style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start', minWidth: 0 }}>
+                      <span className="tp-fig-ico" style={{ flex: 'none' }}>{createElement(RELATED_ICONS[r.label] || BookOpen, { size: 17, strokeWidth: 2.2, 'aria-hidden': 'true' })}</span>
+                      <span style={{ minWidth: 0 }}>
+                        <small>{r.label}</small>
+                        {r.title}
+                        <span className="ws-body">{r.body}</span>
+                      </span>
+                    </span>
+                    <ArrowUpRight />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ══ 07 FAQ ══ */}
+        <section className="ov-sec">
+          <div className="ov-wrap ov-faq">
+            <div>
+              <span className="ov-eyebrow">07 · FAQ</span>
+              <h2 className="ov-title" style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.2rem)' }}>Audit, answered</h2>
+              <p className="ov-lede">Still unsure? <a href="/contact" className="ov-link">Email us.</a></p>
+            </div>
+            <div className="ov-card ov-card-pad">
+              {FAQS.map((item, i) => {
+                const isOpen = openFaq === i
+                return (
+                  <div key={i} className={`fq-item${isOpen ? ' is-open' : ''}`}>
+                    <button type="button" className="fq-q" aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : i)}>
+                      <h3>{item.q}</h3>
+                      <span className="fq-sign" aria-hidden="true">+</span>
+                    </button>
+                    <div className="fq-a"><div><p>{item.a}</p></div></div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div className="ov-wrap" style={{ marginTop: '2rem' }}><DataFromYouTube /></div>
+        </section>
       </div>
 
       <LandingFooter />
@@ -692,10 +1091,3 @@ export default function YoutubeChannelAudit() {
     </div>
   )
 }
-
-const DEFAULT_NICHES = [
-  ['all', 'All niches'], ['beauty', 'Beauty'], ['comedy', 'Comedy'], ['cooking', 'Cooking'],
-  ['education', 'Education'], ['entertainment', 'Entertainment'], ['finance', 'Finance'],
-  ['fitness', 'Fitness'], ['gaming', 'Gaming'], ['music', 'Music'], ['news', 'News'],
-  ['sports', 'Sports'], ['tech', 'Tech'], ['travel', 'Travel'], ['vlogs', 'Vlogs'],
-].map(([key, label]) => ({ key, label }))
