@@ -97,6 +97,27 @@ if _SESSION_SECRET == "ytgrowth-secret-change-in-prod" and os.environ.get("BASE_
     print("[main] WARNING: SESSION_SECRET_KEY env var is unset in production — using dev fallback. Set it in your host's env config.")
 
 @app.middleware("http")
+async def redirect_render_host(request: Request, call_next):
+    # The Render service answers on <name>.onrender.com as well as
+    # ytgrowth.io. Google indexed the onrender.com copy as a duplicate of the
+    # site, so send every GET/HEAD there to the same path on ytgrowth.io with a
+    # 301. /health stays answering on both hosts: the uptime ping that keeps
+    # the free Render instance awake calls it. Other methods pass through so a
+    # POST is never turned into a GET by a redirect.
+    host = request.headers.get("host", "").split(":")[0].lower()
+    if (
+        host.endswith(".onrender.com")
+        and request.method in ("GET", "HEAD")
+        and request.url.path != "/health"
+    ):
+        target = "https://ytgrowth.io" + request.url.path
+        if request.url.query:
+            target += "?" + request.url.query
+        return RedirectResponse(target, status_code=301)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def block_low_tier_countries(request: Request, call_next):
     # Paddle's webhook is signature-verified (HMAC, see routers/billing.py)
     # and is server-to-server, not a visitor — geo-blocking it would silently
@@ -369,6 +390,38 @@ def _render_index_with_meta(path: str) -> str:
 _index_template_cache: str | None = None
 
 
+# Pre-rendered pages whose React component sets only document.title, so the
+# snapshot kept the home page's meta description. Each gets its own here,
+# swapped in when the prerendered file is served (name="description",
+# og:description and twitter:description).
+PAGE_DESCRIPTIONS: dict[str, str] = {
+    "affiliate": "Join the YTGrowth affiliate program: earn 30% recurring commission on every payment from customers you refer, with a 30-day cookie and monthly payouts from $50.",
+    "contact":   "Contact the YTGrowth team about bugs, billing, or feature ideas. A real person reads every message and usually replies within a few hours.",
+    "privacy":   "How YTGrowth collects, uses, and protects your data, including the YouTube account data you connect, the Google API scopes we request, and your rights.",
+    "refund":    "YTGrowth's refund policy: credit purchases are final, with an exception for major technical failures, and how Paddle handles refunds as Merchant of Record.",
+    "terms":     "The terms of service for using YTGrowth: accounts and eligibility, credits and usage, payments and billing, refunds, and acceptable use.",
+}
+
+
+def _with_description(html: str, description: str) -> str:
+    html = re.sub(
+        r'<meta name="description" content="[^"]*"\s*/?>',
+        f'<meta name="description" content="{description}" />',
+        html, count=1,
+    )
+    html = re.sub(
+        r'<meta property="og:description"\s+content="[^"]*"\s*/?>',
+        f'<meta property="og:description" content="{description}" />',
+        html, count=1,
+    )
+    html = re.sub(
+        r'<meta name="twitter:description"\s+content="[^"]*"\s*/?>',
+        f'<meta name="twitter:description" content="{description}" />',
+        html, count=1,
+    )
+    return html
+
+
 # Long-lived cache TTLs for static binary assets served by the SPA catch-all.
 # These files sit outside Vite's hashed /assets dir (fonts, blog covers,
 # avatars) so Starlette's FileResponse would otherwise emit no Cache-Control
@@ -539,6 +592,12 @@ def serve_frontend(full_path: str, request: Request):
     # without needing to execute JS.
     prerendered = file / "index.html"
     if file.is_dir() and prerendered.is_file():
+        own_description = PAGE_DESCRIPTIONS.get(full_path.strip("/"))
+        if own_description:
+            html = _with_description(prerendered.read_text(encoding="utf-8"), own_description)
+            if is_cb:
+                html = _rebrand_channelbrain(html)
+            return HeadSafeHTMLResponse(content=html)
         if is_cb:
             return HeadSafeHTMLResponse(
                 content=_rebrand_channelbrain(prerendered.read_text(encoding="utf-8"))
@@ -579,10 +638,27 @@ def serve_frontend(full_path: str, request: Request):
             gone = _rebrand_channelbrain(gone)
         return HeadSafeHTMLResponse(content=gone, status_code=410)
 
-    status = 404 if norm.startswith("blog/") else 200
+    # /pricing has no page of its own; the plans live on the home page.
+    if norm == "pricing":
+        return RedirectResponse("/#pricing", status_code=301)
+
+    # Anything that reaches this point has no file, no app-shell route and no
+    # prerendered page: every real public page (all sitemap URLs) is
+    # prerendered and served above. Serving the Landing page here with a 200
+    # made made-up URLs (/tools/anything, typos) soft-404 duplicates of "/".
+    # Return a real 404 with branded HTML marked noindex, the same treatment
+    # dead /blog/* URLs already got.
+    status = 404
 
     # SPA fallback — inject route-specific SEO meta tags.
     rendered = _render_index_with_meta(full_path)
+    if rendered is not None:
+        rendered = re.sub(
+            r'<meta name="robots" content="[^"]*"\s*/?>',
+            '<meta name="robots" content="noindex, follow" />',
+            rendered,
+            count=1,
+        )
     if rendered is None:
         if is_cb:
             return HeadSafeHTMLResponse(
