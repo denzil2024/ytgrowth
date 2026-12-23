@@ -911,3 +911,129 @@ def topup_offer_send(request: Request):
         "queued":   len(targets),
         "message":  f"Queued {len(targets)} emails. Sending in the background. Check Resend dashboard for delivery, or refresh /admin/topup-offer/preview to watch the count drop as recipients are marked sent.",
     })
+
+
+# ── Paddle owners (read-only) ──────────────────────────────────────────────────
+# Lists what Paddle says each customer has paid for: active subscriptions plus
+# completed one-time purchases (lifetime plans, credit packs). Used to rebuild
+# plans after the 2026-12 database move. GET requests to Paddle only, no DB
+# reads or writes, and the API key never appears in the output.
+
+def _paddle_get_all(path: str, max_pages: int = 50) -> list:
+    import requests
+    from routers.billing import PADDLE_API_KEY, PADDLE_API_BASE
+    out, url = [], f"{PADDLE_API_BASE}{path}"
+    for _ in range(max_pages):
+        r = requests.get(url, headers={"Authorization": f"Bearer {PADDLE_API_KEY}"}, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"Paddle GET {path.split('?')[0]} returned {r.status_code}")
+        j = r.json()
+        out.extend(j.get("data") or [])
+        pag = (j.get("meta") or {}).get("pagination") or {}
+        if not pag.get("has_more") or not pag.get("next"):
+            break
+        url = pag["next"]
+    return out
+
+
+def _paddle_owner_rows() -> list[dict]:
+    from routers.billing import PRICE_META
+    subs = _paddle_get_all("/subscriptions?status=active,past_due,paused,trialing&per_page=200")
+    txns = _paddle_get_all("/transactions?status=completed&origin=web,api&per_page=30&include=customer", max_pages=200)
+
+    email_by_id = {}
+    for t in txns:
+        c = t.get("customer") or {}
+        if c.get("id"):
+            email_by_id[c["id"]] = c.get("email") or ""
+    missing = sorted({s.get("customer_id") for s in subs if s.get("customer_id") and s.get("customer_id") not in email_by_id})
+    for i in range(0, len(missing), 50):
+        for c in _paddle_get_all(f"/customers?id={','.join(missing[i:i + 50])}&per_page=200"):
+            email_by_id[c.get("id")] = c.get("email") or ""
+
+    rows = []
+    for s in subs:
+        items = s.get("items") or [{}]
+        pid = ((items[0] or {}).get("price") or {}).get("id") or ""
+        meta = PRICE_META.get(pid)
+        sched = s.get("scheduled_change") or {}
+        rows.append({
+            "kind": "subscription",
+            "email": email_by_id.get(s.get("customer_id"), ""),
+            "plan": meta["plan"] if meta else f"unknown price {pid}",
+            "billing": meta["billing"] if meta else "",
+            "status": s.get("status") or "",
+            "renews": (s.get("next_billed_at") or "")[:10],
+            "cancels": (sched.get("effective_at") or "")[:10] if sched.get("action") == "cancel" else "",
+            "bought": (s.get("started_at") or s.get("created_at") or "")[:10],
+            "credits": (meta["analyses"] if meta else ""),
+            "customer_id": s.get("customer_id") or "",
+            "paddle_id": s.get("id") or "",
+        })
+    for t in txns:
+        if t.get("subscription_id"):
+            continue  # subscription payments are covered by the subscription rows
+        for it in t.get("items") or []:
+            pid = (it.get("price") or {}).get("id") or it.get("price_id") or ""
+            meta = PRICE_META.get(pid)
+            if not meta or meta["billing"] in ("monthly", "annual"):
+                continue
+            qty = it.get("quantity") or 1
+            rows.append({
+                "kind": "pack" if meta["plan"] == "pack" else "lifetime",
+                "email": (t.get("customer") or {}).get("email") or email_by_id.get(t.get("customer_id"), ""),
+                "plan": meta["plan"],
+                "billing": meta["billing"],
+                "status": "completed",
+                "renews": "",
+                "cancels": "",
+                "bought": (t.get("billed_at") or t.get("created_at") or "")[:10],
+                "credits": meta["analyses"] * qty + meta["bonus"],
+                "customer_id": t.get("customer_id") or "",
+                "paddle_id": t.get("id") or "",
+            })
+    rows.sort(key=lambda r: (r["kind"], r["email"].lower(), r["bought"]))
+    return rows
+
+
+@router.get("/paddle-owners")
+def admin_paddle_owners(request: Request, format: str = "html"):
+    is_admin, _ = _is_admin(request)
+    if not is_admin:
+        return JSONResponse({"error": "Forbidden"}, status_code=403)
+    from routers.billing import PADDLE_API_KEY
+    if not PADDLE_API_KEY:
+        return JSONResponse({"error": "PADDLE_API_KEY is not set"}, status_code=503)
+    try:
+        rows = _paddle_owner_rows()
+    except Exception as e:
+        print(f"[admin/paddle-owners] error: {type(e).__name__}: {e}")
+        return JSONResponse({"error": f"{type(e).__name__}: {e}"}, status_code=502)
+
+    if format == "json":
+        return JSONResponse({"count": len(rows), "rows": rows})
+
+    import html as _html
+    from fastapi.responses import HTMLResponse
+    cols = ["kind", "email", "plan", "billing", "status", "renews", "cancels", "bought", "credits", "customer_id", "paddle_id"]
+    counts = {}
+    for r in rows:
+        counts[r["kind"]] = counts.get(r["kind"], 0) + 1
+    summary = ", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "nothing found"
+    head = "".join(f"<th>{c}</th>" for c in cols)
+    body = "".join(
+        "<tr>" + "".join(f"<td>{_html.escape(str(r[c]))}</td>" for c in cols) + "</tr>"
+        for r in rows
+    )
+    page = (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='robots' content='noindex'>"
+        "<title>Paddle owners</title><style>"
+        "body{font:13px system-ui,sans-serif;margin:24px;color:#14130f}"
+        "table{border-collapse:collapse}th,td{border:1px solid #d6d1c7;padding:5px 8px;text-align:left;white-space:nowrap}"
+        "th{background:#f6f4ef}</style></head><body>"
+        f"<h1 style='font-size:18px'>Paddle: what customers have paid for</h1>"
+        f"<p>{len(rows)} rows: {_html.escape(summary)}. Read-only, straight from Paddle. "
+        "<a href='?format=json'>JSON</a></p>"
+        f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></body></html>"
+    )
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
