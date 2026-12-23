@@ -9394,6 +9394,8 @@ Free studio checklist: https://yoursite.com/checklist
 
         <p>One competitor study claims Shorts run 1.4x higher engagement than long-form. Measured directly across our own tracked channels, <strong>long-form beat Shorts in every niche with enough data for both, by almost exactly the same 1.4x, in the opposite direction.</strong></p>
 
+        <p>To compare any channel with these medians automatically, the <a href="/tools/youtube-channel-audit">free YouTube channel audit</a> uses them as its engagement benchmark.</p>
+
         <h2>Engagement Rate by Niche, Long-Form</h2>
 
         <p>For each video, we used its latest snapshot with a real like count and computed (likes + comments) / views, long-form and Shorts kept separate. <strong>YouTube counts a Shorts view the moment playback starts, with no watch-time floor, since March 31, 2025</strong>, so pooling the two formats mixes two different definitions of a view into one number. Median, not mean, since a handful of viral videos in every niche pull the average up.</p>
@@ -10000,6 +10002,8 @@ Free studio checklist: https://yoursite.com/checklist
         <p>A YouTube channel audit is the process of examining every dimension of your channel's performance against measurable benchmarks to find exactly where growth is stalling. It is not a content review. It is a diagnostic that tells you whether your problem is discoverability, clickability, retention, or audience conversion, and which one to fix first.</p>
 
         <p>This guide walks through every step of a complete audit YouTube channel process using data you already have access to in YouTube Studio, plus a consolidated checklist you can run every quarter.</p>
+
+        <p>Want a fast first pass before you open Studio? Our <a href="/tools/youtube-channel-audit">free YouTube channel audit</a> scores any channel out of 100 from public data in a few seconds, with no login.</p>
 
         <h2>What Is a YouTube Channel Audit and Why It Matters</h2>
 
@@ -10832,6 +10836,8 @@ Free studio checklist: https://yoursite.com/checklist
         <p>Fixing the wrong problem wastes months of uploads. This guide starts with a three-metric diagnostic you can run in YouTube Studio right now to identify exactly which problem applies to your channel. Then it covers each reason with a specific, actionable fix and closes with a priority order so you know where to start first.</p>
 
         <p>By the end you will know how to diagnose your channel, which of the 10 reasons is holding you back, and the exact sequence to fix them.</p>
+
+        <p>For a quick outside view first, run the <a href="/tools/youtube-channel-audit">free YouTube channel audit</a>: it checks upload consistency, recent momentum and reach per subscriber against real benchmarks.</p>
 
         <h2>How to Diagnose Your Channel Before Fixing Anything</h2>
 
@@ -19877,6 +19883,8 @@ Free studio checklist: https://yoursite.com/checklist
 
         <p>It is also the one point where something real does change, which is why it gets blamed. <strong>What changes is eligibility to be paid, not how videos get distributed.</strong> If your channel <a href="/blog/youtube-channel-not-growing">never started growing</a>, that is a different problem with different causes.</p>
 
+        <p>To check whether your recent videos are really slipping or just holding steady, the <a href="/tools/youtube-channel-audit">free YouTube channel audit</a> compares your last 10 long-form videos with the 40 before them.</p>
+
         <h2>The Same 50 Subscribers a Month Is 50% Growth, Then 5%</h2>
 
         <p>Percentage growth has your current subscriber count in the denominator, so it falls as the channel grows even when absolute intake holds perfectly steady. <strong>A channel adding exactly 50 subscribers every month sees its growth rate fall by a factor of ten between 100 and 1,000 subscribers, having done nothing differently.</strong></p>
@@ -20096,6 +20104,8 @@ Free studio checklist: https://yoursite.com/checklist
         <p>A channel at 1 million subscribers gets a median of <strong>65,414 views on a new upload</strong>, not the million a raw subscriber count might suggest. At 100,000 subscribers the median is 7,722. At 10,000, it's 1,502. These are measured medians across 1,152 tracked channels and 55,964 videos published since January 2025, not estimates.</p>
 
         <p>The view count alone isn't the useful number. <strong>What matters is the share of a channel's subscriber base that view count represents, and that share falls hard as a channel grows: 10.58% at 10K subscribers, 5.29% at 100K, 2.93% at 1M.</strong> A video reaching 3% of a million-subscriber audience is hitting the typical mark for that size, not falling short of it.</p>
+
+        <p>The <a href="/tools/youtube-channel-audit">free YouTube channel audit</a> runs this comparison for any channel, reading off the benchmark for its exact subscriber count.</p>
 
         <h2>How This Was Measured</h2>
 

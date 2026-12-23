@@ -1,4 +1,6 @@
-"""One-off: delete expired rows from public_channel_stats_cache.
+"""One-off: delete expired rows from public_channel_stats_cache and
+public_channel_audit_cache (the free /tools/youtube-channel-audit cache,
+routers/channel_audit_routes.py, same 24h TTL and same shape).
 
 This table is DB-persisted cache for the anonymous /tools/youtube-channel-stats-
 checker endpoint (routers/channel_stats_routes.py), TTL 24h
@@ -12,7 +14,7 @@ lookup for that channel re-fetches from YouTube (3 units: channels.list +
 playlistItems.list + videos.list) instead of hitting cache, identical to
 what already happens for any row past its TTL today.
 
-Run on Railway (app service console, has DATABASE_URL):
+Run where DATABASE_URL is set (Render shell):
 
     python scripts/cleanup_public_stats_cache.py
 """
@@ -28,51 +30,60 @@ from database.models import SessionLocal
 TTL_HOURS = 24
 BATCH_SIZE = 2000
 
-COUNT_QUERY = text(
-    "SELECT COUNT(*) FROM public_channel_stats_cache "
-    "WHERE cached_at < NOW() - make_interval(hours => :ttl_hours)"
-)
+TABLES = ("public_channel_stats_cache", "public_channel_audit_cache")
 
-# Batched delete: deletes BATCH_SIZE rows per transaction instead of all at
-# once. A single DELETE across 100K+ rows on an already-full disk can fail
-# mid-transaction (SSL EOF / connection drop), confirmed on this table
-# 2026-10-06. Small batches keep each transaction's WAL footprint small.
-BATCH_DELETE_QUERY = text(
-    "DELETE FROM public_channel_stats_cache "
-    "WHERE cache_key IN ("
-    "  SELECT cache_key FROM public_channel_stats_cache "
-    "  WHERE cached_at < NOW() - make_interval(hours => :ttl_hours) "
-    "  LIMIT :batch_size"
-    ")"
-)
+
+def _queries(table):
+    count = text(
+        f"SELECT COUNT(*) FROM {table} "
+        "WHERE cached_at < NOW() - make_interval(hours => :ttl_hours)"
+    )
+    # Batched delete: deletes BATCH_SIZE rows per transaction instead of all at
+    # once. A single DELETE across 100K+ rows on an already-full disk can fail
+    # mid-transaction (SSL EOF / connection drop), confirmed on the stats table
+    # 2026-10-06. Small batches keep each transaction's WAL footprint small.
+    delete = text(
+        f"DELETE FROM {table} "
+        "WHERE cache_key IN ("
+        f"  SELECT cache_key FROM {table} "
+        "  WHERE cached_at < NOW() - make_interval(hours => :ttl_hours) "
+        "  LIMIT :batch_size"
+        ")"
+    )
+    return count, delete
+
+
+def clean(db, table):
+    count_q, delete_q = _queries(table)
+    total = db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar()
+    expired = db.execute(count_q, {"ttl_hours": TTL_HOURS}).scalar()
+    print(f"[{table}] total rows: {total}, expired (older than {TTL_HOURS}h): {expired}")
+    if expired == 0:
+        print("  nothing to delete.")
+        return
+    deleted_total = 0
+    while True:
+        result = db.execute(delete_q, {"ttl_hours": TTL_HOURS, "batch_size": BATCH_SIZE})
+        db.commit()
+        n = result.rowcount
+        deleted_total += n
+        print(f"  deleted batch of {n} (running total: {deleted_total})")
+        if n == 0:
+            break
+    remaining = db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar()
+    print(f"  deleted {deleted_total}; remaining rows: {remaining}")
 
 
 def main():
     db = SessionLocal()
     try:
-        total = db.execute(text("SELECT COUNT(*) FROM public_channel_stats_cache")).scalar()
-        expired = db.execute(COUNT_QUERY, {"ttl_hours": TTL_HOURS}).scalar()
-        print(f"Total rows: {total}")
-        print(f"Expired rows (older than {TTL_HOURS}h): {expired}")
-
-        if expired == 0:
-            print("Nothing to delete.")
-            return
-
-        deleted_total = 0
-        while True:
-            result = db.execute(BATCH_DELETE_QUERY, {"ttl_hours": TTL_HOURS, "batch_size": BATCH_SIZE})
-            db.commit()
-            n = result.rowcount
-            deleted_total += n
-            print(f"  deleted batch of {n} (running total: {deleted_total})")
-            if n == 0:
-                break
-
-        print(f"Deleted {deleted_total} expired rows total.")
-
-        remaining = db.execute(text("SELECT COUNT(*) FROM public_channel_stats_cache")).scalar()
-        print(f"Remaining rows: {remaining}")
+        for table in TABLES:
+            try:
+                clean(db, table)
+            except Exception as e:
+                # e.g. the audit table doesn't exist yet on an old database
+                db.rollback()
+                print(f"[{table}] skipped: {e}")
     finally:
         db.close()
 

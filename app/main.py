@@ -79,6 +79,7 @@ from routers import affiliate_routes
 from routers import admin_routes
 from routers import feedback_routes
 from routers import channel_stats_routes
+from routers import channel_audit_routes
 from routers import keyword_tool_routes
 from routers import top_channels_routes
 from routers import extension_routes
@@ -178,6 +179,7 @@ app.include_router(admin_routes.router,      prefix="/admin")
 # /feedback (share link, no prefix) + /feedback/* (submit, mine, admin)
 app.include_router(feedback_routes.router,    prefix="/feedback")
 app.include_router(channel_stats_routes.router, prefix="/api/channel-stats")
+app.include_router(channel_audit_routes.router, prefix="/api/channel-audit")  # free no-login audit, no AI
 app.include_router(keyword_tool_routes.router, prefix="/api/keyword-tool")  # public cache-only keyword lookup
 app.include_router(top_channels_routes.router)   # /api/top-channels
 app.include_router(extension_routes.router,  prefix="/api/extension")
@@ -315,6 +317,10 @@ ROUTE_META: dict[str, dict[str, str]] = {
     "features/outliers": {
         "title":       "YouTube Outlier Finder: Spot Viral Videos in Your Niche",
         "description": "Find YouTube videos that hit 5x, 10x, or 50x their channel's normal views in your niche. Outlier score, breakout channels, top thumbnails.",
+    },
+    "tools/youtube-channel-audit": {
+        "title":       "Free YouTube Channel Audit Tool 2026: Score Any Channel",
+        "description": "Free YouTube channel audit, no login. Score any channel on uploads, reach, engagement and breakouts against real benchmarks from 49,802 videos.",
     },
     "affiliate": {
         "title":       "YTGrowth Affiliate Program — 30% Recurring Commission",
@@ -592,6 +598,19 @@ def serve_frontend(full_path: str, request: Request):
     # without needing to execute JS.
     prerendered = file / "index.html"
     if file.is_dir() and prerendered.is_file():
+        # Free audit share links (?c=@handle) are one page per channel with the
+        # same copy: keep them out of the index. The canonical tag already
+        # points at the bare URL.
+        if full_path.strip("/") == "tools/youtube-channel-audit" and request.query_params.get("c"):
+            html = re.sub(
+                r'<meta name="robots" content="[^"]*"\s*/?>',
+                '<meta name="robots" content="noindex, follow" />',
+                prerendered.read_text(encoding="utf-8"),
+                count=1,
+            )
+            if is_cb:
+                html = _rebrand_channelbrain(html)
+            return HeadSafeHTMLResponse(content=html)
         own_description = PAGE_DESCRIPTIONS.get(full_path.strip("/"))
         if own_description:
             html = _with_description(prerendered.read_text(encoding="utf-8"), own_description)

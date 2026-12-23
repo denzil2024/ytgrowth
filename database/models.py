@@ -523,6 +523,18 @@ class PublicChannelStatsCache(Base):
     cached_at   = Column(DateTime, default=_now, index=True)
 
 
+class PublicChannelAuditCache(Base):
+    """Public /tools/youtube-channel-audit cache: raw public channel data for
+    24h, so the score (computed per request) never re-spends quota.
+
+    cache_key is "id:UC..." (the data) or "handle:@name" (an alias row,
+    {"channel_id": "UC..."}). Cleaned by scripts/cleanup_public_stats_cache.py."""
+    __tablename__ = "public_channel_audit_cache"
+    cache_key   = Column(String,   primary_key=True)
+    result_json = Column(Text,     nullable=False)
+    cached_at   = Column(DateTime, default=_now, index=True)
+
+
 class OutliersSearchCache(Base):
     """
     One row per channel — the single most recent Outliers search the user ran.
@@ -837,6 +849,8 @@ try:
         # flood of fresh API calls on the next 500 unique lookups.
         "CREATE TABLE IF NOT EXISTS public_channel_stats_cache (cache_key TEXT PRIMARY KEY, result_json TEXT NOT NULL, cached_at DATETIME)",
         "CREATE INDEX IF NOT EXISTS ix_public_channel_stats_cache_cached_at ON public_channel_stats_cache (cached_at)",
+        "CREATE TABLE IF NOT EXISTS public_channel_audit_cache (cache_key TEXT PRIMARY KEY, result_json TEXT NOT NULL, cached_at TIMESTAMP)",
+        "CREATE INDEX IF NOT EXISTS ix_public_channel_audit_cache_cached_at ON public_channel_audit_cache (cached_at)",
         # Cross-user cache for Claude/Haiku outputs. One row per unique
         # input fingerprint. Saves Anthropic spend when two users feed
         # the same input to the same analysis (e.g. analyze_keywords on

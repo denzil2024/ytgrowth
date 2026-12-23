@@ -582,6 +582,7 @@ const RESOURCES_GROUPS = [
     label: 'Insights',
     items: [
       { href: '/youtube-stats',                       label: 'Top YouTube Channels',  Icon: Trophy },
+      { href: '/tools/youtube-channel-audit',         label: 'Free Channel Audit',    Icon: Gauge },
       { href: '/tools/youtube-channel-stats-checker', label: 'Channel Stats Checker', Icon: BarChart3 },
       { href: '/blog',                                label: 'Blog',                  Icon: BookOpen },
     ],

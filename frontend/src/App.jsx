@@ -30,6 +30,7 @@ const YoutubeMoneyCalculator           = lazy(() => import('./pages/tools/Youtub
 const YoutubeThumbnailDownloader       = lazy(() => import('./pages/tools/YoutubeThumbnailDownloader'))
 const YoutubeSubscriberMoneyCalculator = lazy(() => import('./pages/tools/YoutubeSubscriberMoneyCalculator'))
 const YoutubeChannelStatsChecker       = lazy(() => import('./pages/tools/YoutubeChannelStatsChecker'))
+const YoutubeChannelAudit              = lazy(() => import('./pages/tools/YoutubeChannelAudit'))
 const YoutubeKeywordResearch           = lazy(() => import('./pages/tools/YoutubeKeywordResearch'))
 const YoutubeThumbnailResizer          = lazy(() => import('./pages/tools/YoutubeThumbnailResizer'))
 const YoutubeBannerResizer             = lazy(() => import('./pages/tools/YoutubeBannerResizer'))
@@ -82,6 +83,7 @@ function App() {
           <Route path="/tools/youtube-thumbnail-downloader"        element={<YoutubeThumbnailDownloader />} />
           <Route path="/tools/youtube-subscriber-money-calculator" element={<YoutubeSubscriberMoneyCalculator />} />
           <Route path="/tools/youtube-channel-stats-checker"       element={<YoutubeChannelStatsChecker />} />
+          <Route path="/tools/youtube-channel-audit"               element={<YoutubeChannelAudit />} />
           <Route path="/tools/youtube-keyword-research"            element={<YoutubeKeywordResearch />} />
           <Route path="/tools/youtube-thumbnail-resizer"           element={<YoutubeThumbnailResizer />} />
           <Route path="/tools/youtube-banner-resizer"              element={<YoutubeBannerResizer />} />

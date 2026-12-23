@@ -134,6 +134,7 @@ Calculators:
 
 Research & analysis:
 - [YouTube Keyword Research](https://ytgrowth.io/tools/youtube-keyword-research): See the real competition for any keyword: ranking channel size, view ceiling, and how crowded the term is.
+- [Free YouTube Channel Audit](https://ytgrowth.io/tools/youtube-channel-audit): Scores any public channel out of 100 on six checks (upload consistency, recent momentum, reach per subscriber, engagement, breakout videos, metadata) against YTGrowth's published benchmarks: views per subscriber from 1,152 channels and 55,964 videos, niche engagement medians from 49,802 videos. Public YouTube Data API data and fixed rules, no AI, no login. Can't see CTR, retention or traffic sources, which are private to the channel owner.
 - [YouTube Channel Stats Checker](https://ytgrowth.io/tools/youtube-channel-stats-checker): Live subscriber count, total views, monthly uploads, and engagement for any public channel.
 - [Top YouTube Channels by Subscribers](https://ytgrowth.io/youtube-stats): Leaderboards across 14 niches and 4 countries (US, UK, Canada, Australia), refreshed monthly from YouTube's own API, 500K-subscriber minimum to filter out noise. Country pages: [United States](https://ytgrowth.io/youtube-stats/country/united-states), [United Kingdom](https://ytgrowth.io/youtube-stats/country/united-kingdom), [Canada](https://ytgrowth.io/youtube-stats/country/canada), [Australia](https://ytgrowth.io/youtube-stats/country/australia).
 

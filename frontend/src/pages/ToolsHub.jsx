@@ -23,6 +23,7 @@ const TOOL_GROUPS = [
   ]},
   { label: 'Research & analysis', items: [
     { href: '/tools/youtube-keyword-research',      name: 'Keyword Research',      blurb: 'Find what your audience is searching for.' },
+    { href: '/tools/youtube-channel-audit',         name: 'Channel Audit',         blurb: 'Score any channel out of 100 against real benchmarks.' },
     { href: '/tools/youtube-channel-stats-checker', name: 'Channel Stats Checker', blurb: 'Live subscribers, views, and earnings for any channel.' },
   ]},
   { label: 'Generators', items: [

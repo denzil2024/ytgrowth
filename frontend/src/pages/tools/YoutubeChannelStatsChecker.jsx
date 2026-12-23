@@ -4,6 +4,7 @@ import { NewsletterCaptureTimed } from '../../components/NewsletterCapture'
 import SiteHeader from '../../components/SiteHeader'
 import FaqSchema from '../../components/FaqSchema'
 import EstimateTag from '../../components/EstimateTag'
+import DataFromYouTube from '../../components/DataFromYouTube'
 
 /* ─── Free SEO tool: YouTube Channel Stats Checker ────────────────────────
    /tools/youtube-channel-stats-checker. Targets "youtube channel stats",
@@ -396,6 +397,12 @@ export default function YoutubeChannelStatsChecker() {
               >
                 Open on YouTube ↗
               </a>
+              <a
+                href={`/tools/youtube-channel-audit?c=${encodeURIComponent(ch.handle ? (ch.handle.startsWith('@') ? ch.handle : '@' + ch.handle) : ch.id)}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 16px', fontFamily: SANS, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fff', textDecoration: 'none', background: 'var(--yte-accent)', whiteSpace: 'nowrap' }}
+              >
+                Audit this channel →
+              </a>
             </div>
 
             {/* KPI tiles */}
@@ -478,6 +485,7 @@ export default function YoutubeChannelStatsChecker() {
                 </a>
               </div>
             </div>
+            <DataFromYouTube style={{ marginTop: 14 }} />
           </div>
         </section>
       )}

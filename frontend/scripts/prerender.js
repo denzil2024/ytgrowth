@@ -93,6 +93,10 @@ const META_BY_ROUTE = {
     title:       'YouTube Subscriber Money Calculator 2026: Per-Sub Earnings',
     description: 'Free YouTube subscriber money calculator. Estimate earnings, ad revenue, and pay per subscriber. View-per-sub ratios, niche CPM, monthly and yearly income.',
   },
+  '/tools/youtube-channel-audit': {
+    title:       'Free YouTube Channel Audit Tool 2026: Score Any Channel',
+    description: 'Free YouTube channel audit, no login. Score any channel on uploads, reach, engagement and breakouts against real benchmarks from 49,802 videos.',
+  },
   '/tools/youtube-channel-stats-checker': {
     title:       'YouTube Channel Stats Checker 2026: Free Live Statistics',
     description: 'Free YouTube channel stats checker. Live subscriber count, total views, monthly uploads, and engagement for any public channel. No login.',
@@ -264,6 +268,7 @@ async function buildRoutes() {
     '/tools/youtube-money-calculator',
     '/tools/youtube-subscriber-money-calculator',
     '/tools/youtube-channel-stats-checker',
+    '/tools/youtube-channel-audit',
     '/tools/youtube-keyword-research',
     '/tools/youtube-thumbnail-downloader',
     '/tools/youtube-thumbnail-resizer',

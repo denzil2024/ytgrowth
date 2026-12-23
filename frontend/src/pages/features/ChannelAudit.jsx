@@ -330,6 +330,9 @@ export default function ChannelAudit() {
           <p style={{ fontFamily: SANS, fontSize: 12.5, color: 'var(--yte-muted)', marginTop: 22, letterSpacing: '0.03em' }}>
             $5 to start · 5 audits, credits never expire · ~60 seconds per run
           </p>
+          <p style={{ fontFamily: SANS, fontSize: 13.5, color: 'var(--yte-soft)', marginTop: 10 }}>
+            Want a quick look first? Try the <a href="/tools/youtube-channel-audit" style={{ color: 'var(--yte-accent)', fontWeight: 600, textDecoration: 'none' }}>free YouTube channel audit</a>: public data only, no login.
+          </p>
         </div>
       </section>
 

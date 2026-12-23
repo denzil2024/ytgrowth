@@ -33,6 +33,7 @@ const TOOLS_POPULAR = [
 /* All free-tool links for the mobile sheet. */
 const TOOLS_ALL = [
   ...TOOLS_POPULAR,
+  { href: '/tools/youtube-channel-audit',               label: 'Free Channel Audit' },
   { href: '/tools/youtube-shorts-money-calculator',     label: 'Shorts Money Calculator' },
   { href: '/tools/youtube-subscriber-money-calculator', label: 'Subscriber Money Calculator' },
   { href: '/tools/youtube-description-generator',       label: 'Description Generator' },
