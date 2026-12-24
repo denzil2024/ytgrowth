@@ -22,3 +22,18 @@ export function supportEmail() {
 export function brandName() {
   return isChannelBrain() ? 'ChannelBrain' : 'YTGrowth'
 }
+
+/* True inside the signed-in app (/dashboard and everything under it). */
+export function inSignedInApp() {
+  if (typeof window === 'undefined') return false
+  const p = window.location.pathname
+  return p === '/dashboard' || p.startsWith('/dashboard/')
+}
+
+/* Whether to show the ChannelBrain name and wordmark. Only the public pages
+   on channelbrain.online keep it, because the Google OAuth consent screen is
+   registered as ChannelBrain and its home page has to match. The signed-in
+   app is ytgrowth on every host (user decision 2026-12-23). */
+export function showChannelBrainBrand() {
+  return isChannelBrain() && !inSignedInApp()
+}

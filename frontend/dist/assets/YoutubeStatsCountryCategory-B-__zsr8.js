@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-CP2iHdEU.js";import{c as t,s as n}from"./index-CBcD5d-Q.js";var r=e();function i(){let{countrySlug:e}=t();return(0,r.jsx)(n,{to:e?`/youtube-stats/country/${e}`:`/youtube-stats`,replace:!0})}export{i as default};

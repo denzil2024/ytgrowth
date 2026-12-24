@@ -760,7 +760,7 @@ export default function Settings({ channelData }) {
 
         {isChannelBrain() && (
           <p style={{ fontSize: 11.5, color: C.ink55, marginTop: 12, lineHeight: 1.5, letterSpacing: '-0.005em' }}>
-            Secure checkout opens on ytgrowth.io, our payment site. ChannelBrain and YTGrowth are the same product, same account.
+            Secure checkout opens on ytgrowth.io, our payment site, with the same account.
           </p>
         )}
       </div>

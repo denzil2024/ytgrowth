@@ -11,10 +11,10 @@
    both the light editorial pages and the dark app shell. Pass `color` to pin
    it to a page's muted token when currentColor is too strong. */
 
-import { isChannelBrain } from '../brandHost'
+import { showChannelBrainBrand } from '../brandHost'
 
 export default function EstimateTag({ label, color, style }) {
-  const brand = isChannelBrain() ? 'ChannelBrain' : 'YTGrowth'
+  const brand = showChannelBrainBrand() ? 'ChannelBrain' : 'YTGrowth'
   return (
     <span
       title={`Calculated by ${brand}. This is our own analysis, not a YouTube metric.`}

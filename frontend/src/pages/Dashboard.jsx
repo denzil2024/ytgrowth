@@ -27,7 +27,7 @@ import CreditsEmptyModal from '../components/CreditsEmptyModal'
 import OnboardingCard from '../components/OnboardingCard'
 import EstimateTag from '../components/EstimateTag'
 import { C, SHELL, CATEGORY_GRADIENT } from './dashboard/tokens'
-import { isChannelBrain, supportEmail } from '../brandHost'
+import { supportEmail } from '../brandHost'
 import {
   ytMaxThumbUrl, makeThumbOnError, makeThumbOnLoad,
   planBadge, healthScore,
@@ -107,6 +107,8 @@ export default function Dashboard() {
   const [chatMode, setChatMode]       = useState(null)   // 'open' | 'new' | null
   const [chatTargetId, setChatTargetId] = useState(null)
   const [chatNonce, setChatNonce]     = useState(0)       // bump to dispatch a command
+  // Signed-in app is YTGrowth on every host, including channelbrain.online.
+  useEffect(() => { document.title = 'Dashboard | YTGrowth' }, [])
   useEffect(() => {
     let cancelled = false
     fetch('/chat/state', { credentials: 'include' })
@@ -645,7 +647,7 @@ export default function Dashboard() {
               </span>
             </div>
             <p style={{ fontSize: 12.5, lineHeight: 1.5, color: SHELL.text1, fontWeight: 600 }}>
-              Scores and grades in {isChannelBrain() ? 'ChannelBrain' : 'YTGrowth'} are our own analysis, not YouTube metrics.
+              Scores and grades in YTGrowth are our own analysis, not YouTube metrics.
             </p>
           </div>
         </div>
@@ -2173,7 +2175,7 @@ export default function Dashboard() {
                           }}>
                             <YTGLogo size={18}/>
                             <span style={{ fontSize: 14, fontWeight: 700, color: SHELL.text1, letterSpacing: '-0.3px' }}>
-                              {isChannelBrain() ? 'ChannelBrain' : <>YTGrowth<span style={{ color: '#7a5b14' }}>.io</span></>}
+                              <>YTGrowth<span style={{ color: '#7a5b14' }}>.io</span></>
                             </span>
                           </div>
                         )}

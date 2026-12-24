@@ -13,7 +13,7 @@
      tone    'dark'  → ink "growth" + ink divider   (light backgrounds)
              'light' → white "growth" + white divider (dark backgrounds) */
 
-import { isChannelBrain } from '../brandHost'
+import { showChannelBrainBrand } from '../brandHost'
 import ChannelBrainLockup from './ChannelBrainLockup'
 
 const RED = '#e5251b'
@@ -24,9 +24,9 @@ const FONT = "'Plus Jakarta Sans', system-ui, sans-serif"
 const WEIGHT = 600
 
 export default function BrandLockup({ height = 30, tone = 'dark' }) {
-  // On channelbrain.online the whole app carries the ChannelBrain wordmark
-  // instead of yt|growth.io. ytgrowth.io renders exactly as before.
-  if (isChannelBrain()) return <ChannelBrainLockup height={height} tone={tone} />
+  // Public pages on channelbrain.online carry the ChannelBrain wordmark
+  // instead of yt|growth.io. The signed-in app and ytgrowth.io show yt|growth.io.
+  if (showChannelBrainBrand()) return <ChannelBrainLockup height={height} tone={tone} />
 
   const ink = tone === 'light' ? '#ffffff' : INK
   const fontSize = Math.round(height * 0.72)
