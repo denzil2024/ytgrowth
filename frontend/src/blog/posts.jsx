@@ -4804,6 +4804,8 @@ export const posts = [
 
         <p>Physical or print-on-demand products sold through YouTube's Merch Shelf, which sits directly beneath a video. It requires <strong>1,000 subscribers</strong> and monetization approval. YouTube takes no direct cut, but the fulfillment platform does, so a $25 shirt often nets only <strong>$5 to $8</strong> after production cost. It works best for a channel with a strong visual identity, not as a first income line.</p>
 
+        <p>Merch does not have to mean designing your own stock, either. If your audience is in Kenya, you can <a href="https://vendli.shop/dropshipping-kenya" target="_blank" rel="noopener">sell products without stock</a> through Vendli: you pick items from local suppliers, share one store link with your followers, and the supplier ships each order while you keep the margin.</p>
+
         <h3>Digital Products and Courses</h3>
 
         <p>An ebook, template, preset pack, or a structured course sold to an audience that already trusts your expertise. Margins are the highest of any method here, since there is no per-unit cost once the product exists. The trade-off is time up front. It only sells once an audience has a specific enough problem to pay to solve.</p>
