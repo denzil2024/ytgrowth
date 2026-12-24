@@ -1002,6 +1002,40 @@ try:
 except Exception as _e:
     print(f"[boot] incremental migrations skipped (DB unreachable): {_e}")
 
+# Sign-in schema safety net (2026-12-24). The tables the Google sign-in writes
+# to must carry every column the models expect, or the upsert fails. Compare
+# each model against the live table and add any missing column (always as
+# nullable, with the model's own type). Idempotent; logs each column added.
+def _add_missing_columns(tables):
+    from sqlalchemy import inspect as _inspect
+    try:
+        _insp = _inspect(engine)
+        with engine.connect() as _conn:
+            for _model in tables:
+                _t = _model.__table__
+                if not _insp.has_table(_t.name):
+                    continue
+                _have = {c["name"] for c in _insp.get_columns(_t.name)}
+                for _col in _t.columns:
+                    if _col.name in _have:
+                        continue
+                    _type = _col.type.compile(dialect=engine.dialect)
+                    try:
+                        _conn.execute(_text(f'ALTER TABLE {_t.name} ADD COLUMN {_col.name} {_type}'))
+                        _conn.commit()
+                        print(f"[boot] added missing column {_t.name}.{_col.name} ({_type})")
+                    except Exception as _e:
+                        print(f"[boot] could not add {_t.name}.{_col.name}: {_e}")
+                        try:
+                            _conn.rollback()
+                        except Exception:
+                            pass
+    except Exception as _e:
+        print(f"[boot] column check skipped: {_e}")
+
+
+_add_missing_columns([UserAccount, UserSubscription, UserEmailPreferences, PendingPurchase, ChannelRegistry])
+
 # SQLite fallback: RENAME COLUMN is unsupported on older SQLite — add new columns and copy data
 try:
   with engine.connect() as _conn:

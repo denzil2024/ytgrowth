@@ -15,7 +15,7 @@ from app.milestones import check_and_record as _check_milestones, get_state as _
 from app.milestone_email import send_milestone_emails as _send_milestone_emails
 from database.models import (
     UserSession, UserEmailPreferences, UserSubscription,
-    UserAccount, ChannelRegistry, PendingPurchase, SessionLocal,
+    UserAccount, ChannelRegistry, SessionLocal,
 )
 
 router = APIRouter()
@@ -611,23 +611,15 @@ def callback(request: Request, background_tasks: BackgroundTasks):
         # ── Upsert user_accounts ──────────────────────────────────────────
         is_new_signup    = False
         signup_utms      = {}
-        # Pay-before-signup (2026-08): no free accounts. A brand-new email
-        # may only get a UserAccount row if it already completed a Paddle
-        # purchase (see routers/billing.py PendingPurchase / prepay checkout).
-        # REQUIRE_PREPAY=0 is the kill switch for an instant rollback without
-        # a redeploy. Existing accounts are never touched by this gate.
-        require_prepay = os.environ.get("REQUIRE_PREPAY", "1") != "0"
+        # Sign-up is open: any Google account with a channel gets a
+        # UserAccount row. The 2026-08 pay-before-signup gate (REQUIRE_PREPAY,
+        # which sent new emails to ?error=payment_required) was removed on
+        # 2026-12-24 when ytgrowth relaunched free.
+        db = None
         try:
             db = SessionLocal()
             account = db.query(UserAccount).filter_by(email=google_email).first()
-            if not account and require_prepay:
-                has_pending = db.query(PendingPurchase).filter(
-                    PendingPurchase.email == (google_email or "").strip().lower(),
-                    PendingPurchase.redeemed_at.is_(None),
-                ).first() is not None
-                if not has_pending:
-                    db.close()
-                    return RedirectResponse(f"{base}?error=payment_required")
+            created = False
             if not account:
                 # First time we've seen this Google account — pull any pending
                 # UTM attribution off the session and persist it.
@@ -644,12 +636,7 @@ def callback(request: Request, background_tasks: BackgroundTasks):
                     utm_term     = pending_utms.get("utm_term"),
                 )
                 db.add(account)
-                is_new_signup = True
-                signup_utms   = pending_utms
-                if require_prepay:
-                    db.flush()
-                    from routers.billing import redeem_pending_purchases
-                    redeem_pending_purchases(db, google_email, channel_id)
+                created = True
             else:
                 account.display_name    = display_name
                 account.profile_picture = profile_picture
@@ -657,9 +644,32 @@ def callback(request: Request, background_tasks: BackgroundTasks):
                 # Drop any stale pending_utms so they don't leak to the next signup
                 request.session.pop("pending_utms", None)
             db.commit()
+            if created:
+                is_new_signup = True
+                signup_utms   = pending_utms
         except Exception as _e:
-            print(f"UserAccount upsert error: {_e}")
-        finally:
+            import traceback
+            print(f"UserAccount upsert error for {google_email}: {type(_e).__name__}: {_e}\n{traceback.format_exc()}")
+            if db is not None:
+                try: db.rollback()
+                except Exception: pass
+
+        # Apply any held Paddle purchases (paid before an account existed,
+        # or restored by hand after the 2026-12 database move) onto this
+        # channel. Runs on every sign-in; only unredeemed rows are applied,
+        # each once. Separate from the account upsert so a billing error
+        # never blocks sign-in.
+        if google_email and channel_id and db is not None:
+            try:
+                from routers.billing import redeem_pending_purchases
+                if redeem_pending_purchases(db, google_email, channel_id):
+                    db.commit()
+            except Exception as _e:
+                import traceback
+                print(f"[prepay] redeem error for {google_email}: {type(_e).__name__}: {_e}\n{traceback.format_exc()}")
+                try: db.rollback()
+                except Exception: pass
+        if db is not None:
             db.close()
 
         # ── Internal notification (new signups only) ─────────────────────
