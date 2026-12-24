@@ -925,12 +925,11 @@ def callback(request: Request, background_tasks: BackgroundTasks):
             else:
                 print(f"[callback] Skipping audit for {channel_id[:8]} — out of credits")
 
-        # No free tier (2026-07-26): a free-plan login with nothing in the
-        # bank (never bought a pack) skips the dashboard and goes straight
-        # to loading the $5 Starter pack. Reuses the same pco_plan resume
-        # mechanism as a pre-login pricing click (see /login above).
-        if is_free_plan and _credits_remaining <= 0 and "after_login_redirect" not in request.session:
-            request.session["after_login_redirect"] = "/dashboard?pco_plan=pack_5"
+        # Free relaunch (2026-12-24): a free account with 0 credits lands on
+        # the dashboard like everyone else. The old "no free tier" redirect
+        # to /dashboard?pco_plan=pack_5 (auto-opening the $5 checkout) is
+        # gone. Packs stay buyable, and a plan picked on the pricing page
+        # before sign-in still resumes its checkout via /login's ?plan=.
 
         # If a share-link entry point (e.g. /feedback) stashed a destination
         # before kicking off OAuth, honour it. One-shot — popped on use so it
